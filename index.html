@@ -69,7 +69,7 @@
                 <div>
                     <div class="flex items-center gap-3 mb-2">
                         <span id="greeting-icon" class="text-4xl">☀️</span>
-                        <h1 id="greeting-text" class="text-3xl sm:text-4xl font-bold tracking-wide">สวัสดีตอนเช้าครับ</h1>
+                        <h1 id="greeting-text" class="text-3xl sm:text-4xl font-bold tracking-wide">สวัสดีตอนเช้าค่ะ</h1>
                     </div>
                     <p id="current-date" class="text-xl sm:text-2xl text-emerald-100 font-medium">วันศุกร์ที่ 25 ธันวาคม 2569</p>
                 </div>
@@ -99,7 +99,7 @@
                 </div>
                 <!-- แถวดาวให้กำลังใจ -->
                 <div id="stars-container" class="flex flex-wrap items-center justify-between mt-3 pt-3 border-t border-slate-200 gap-2">
-                    <p id="encouragement-msg" class="text-xl text-slate-700 font-medium">เริ่มต้นวันใหม่ด้วยรอยยิ้มและสุขภาพที่ดีนะครับ</p>
+                    <p id="encouragement-msg" class="text-xl text-slate-700 font-medium">เริ่มต้นวันใหม่ด้วยรอยยิ้มและสุขภาพที่ดีนะค่ะ พัฒนาโดยจตุพร ดีถี</p>
                     <div id="star-icons" class="flex gap-1 text-3xl">
                         <!-- ดาวจะถูกสร้างด้วย JS -->
                     </div>
@@ -244,7 +244,7 @@
                 <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 mb-8 max-w-2xl mx-auto">
                     <p class="text-lg font-bold text-amber-800 uppercase tracking-wider mb-1">คำแนะนำตอนนี้</p>
                     <p id="brushing-guide-text" class="text-2xl sm:text-3xl font-bold text-slate-900">
-                        กดปุ่ม "เริ่มแปรงฟัน" ด้านล่างได้เลยครับ
+                        กดปุ่ม "เริ่มแปรงฟัน" ด้านล่างได้เลยค่ะ
                     </p>
                 </div>
 
@@ -298,13 +298,13 @@
                 <span id="alarm-icon">⏰</span>
             </div>
             <span id="alarm-category-badge" class="inline-block bg-emerald-100 text-emerald-900 font-bold text-xl px-5 py-1.5 rounded-full mb-3">
-                ได้เวลาดูแลสุขภาพแล้วครับ
+                ได้เวลาดูแลสุขภาพแล้วค่ะ
             </span>
             <h3 id="alarm-title" class="text-3xl sm:text-4xl font-bold text-slate-900 mb-3">
                 แปรงฟันหลังอาหารเช้า
             </h3>
             <p id="alarm-desc" class="text-2xl text-slate-700 mb-8">
-                อย่าลืมแปรงฟันนาน 2 นาที เพื่อฟันที่แข็งแรงนะครับ
+                อย่าลืมแปรงฟันนาน 2 นาที เพื่อฟันที่แข็งแรงนะคะ
             </p>
             
             <div class="flex flex-col gap-4">
@@ -348,7 +348,7 @@
         <div class="bg-white border-2 border-slate-300 rounded-3xl max-w-md w-full p-7 text-center shadow-2xl">
             <div class="text-5xl mb-3">🔄</div>
             <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">เริ่มเช็กลิสต์วันใหม่?</h3>
-            <p class="text-xl text-slate-600 mb-6">เครื่องหมายถูกทั้งหมดของวันนี้จะถูกล้างออก เพื่อเริ่มต้นวันใหม่ครับ</p>
+            <p class="text-xl text-slate-600 mb-6">เครื่องหมายถูกทั้งหมดของวันนี้จะถูกล้างออก เพื่อเริ่มต้นวันใหม่ค่ะ</p>
             <div class="flex gap-3">
                 <button onclick="executeResetDay()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-heading font-bold text-2xl py-4 rounded-xl shadow">
                     ยืนยันเริ่มใหม่
@@ -719,16 +719,16 @@
             if (dateEl) dateEl.textContent = dateStr;
 
             // คำทักทายตามช่วงเวลา
-            let greeting = 'สวัสดีตอนเช้าครับ';
+            let greeting = 'สวัสดีตอนเช้าค่ะ';
             let greetIcon = '☀️';
             if (hours >= 12 && hours < 16) {
-                greeting = 'สวัสดีตอนบ่ายครับ';
+                greeting = 'สวัสดีตอนบ่ายค่ะ';
                 greetIcon = '🌤️';
             } else if (hours >= 16 && hours < 19) {
-                greeting = 'สวัสดีตอนเย็นครับ';
+                greeting = 'สวัสดีตอนเย็นค่ะ';
                 greetIcon = '🌅';
             } else if (hours >= 19 || hours < 5) {
-                greeting = 'สวัสดีตอนค่ำครับ';
+                greeting = 'สวัสดีตอนค่ำค่ะ';
                 greetIcon = '🌙';
             }
             const greetTextEl = document.getElementById('greeting-text');
@@ -821,8 +821,8 @@
             renderTasks();
 
             if (task.completed) {
-                showToast(`เยี่ยมมากครับ! "${task.title}" เรียบร้อยแล้ว`);
-                speakThai(`เยี่ยมมากครับ ทำรายการ ${task.title} เรียบร้อยแล้ว`);
+                showToast(`เยี่ยมมากค่ะ! "${task.title}" เรียบร้อยแล้ว`);
+                speakThai(`เยี่ยมมากค่ะ ทำรายการ ${task.title} เรียบร้อยแล้ว`);
             }
         }
 
@@ -854,11 +854,11 @@
 
             if (msgEl) {
                 if (doneCount === 0) {
-                    msgEl.textContent = 'เริ่มต้นวันใหม่ด้วยรอยยิ้มและสุขภาพที่ดีนะครับ';
+                    msgEl.textContent = 'เริ่มต้นวันใหม่ด้วยรอยยิ้มและสุขภาพที่ดีนะคะ';
                 } else if (doneCount < total) {
-                    msgEl.textContent = `ยอดเยี่ยมครับ! ทำสำเร็จไปแล้ว ${doneCount} รายการ สู้ๆ นะครับ`;
+                    msgEl.textContent = `ยอดเยี่ยมค่ะ! ทำสำเร็จไปแล้ว ${doneCount} รายการ สู้ๆ นะคะ`;
                 } else {
-                    msgEl.textContent = '🎉 ยินดีด้วยครับ! วันนี้คุณดูแลสุขภาพครบทุกรายการแล้ว';
+                    msgEl.textContent = '🎉 ยินดีด้วยค่ะ! วันนี้คุณดูแลสุขภาพครบทุกรายการแล้ว';
                 }
             }
         }
@@ -915,26 +915,26 @@
 
             if (!isBrushingRunning && brushRemaining === TOTAL_BRUSH_SECONDS) {
                 if (statusEl) statusEl.textContent = 'พร้อมเริ่มแปรงฟัน';
-                if (guideEl) guideEl.textContent = 'กดปุ่ม "เริ่มแปรงฟัน" ด้านล่างได้เลยครับ';
+                if (guideEl) guideEl.textContent = 'กดปุ่ม "เริ่มแปรงฟัน" ด้านล่างได้เลยค่ะ';
                 if (emojiEl) emojiEl.classList.remove('animate-pulse-gentle');
                 return;
             }
 
             if (brushRemaining > 90) {
                 if (statusEl) statusEl.textContent = 'ช่วงที่ 1 / 4';
-                if (guideEl) guideEl.textContent = 'แปรงฟันบนด้านขวา ทั้งด้านนอกและด้านในเบาๆ ครับ';
+                if (guideEl) guideEl.textContent = 'แปรงฟันบนด้านขวา ทั้งด้านนอกและด้านในเบาๆ ค่ะ';
             } else if (brushRemaining > 60) {
                 if (statusEl) statusEl.textContent = 'ช่วงที่ 2 / 4';
-                if (guideEl) guideEl.textContent = 'เปลี่ยนมาแปรงฟันบนด้านซ้ายให้ทั่วถึงครับ';
+                if (guideEl) guideEl.textContent = 'เปลี่ยนมาแปรงฟันบนด้านซ้ายให้ทั่วถึงค่ะ';
             } else if (brushRemaining > 30) {
                 if (statusEl) statusEl.textContent = 'ช่วงที่ 3 / 4';
-                if (guideEl) guideEl.textContent = 'เปลี่ยนมาแปรงฟันล่างด้านซ้าย ขยับแปรงสั้นๆ เบาๆ ครับ';
+                if (guideEl) guideEl.textContent = 'เปลี่ยนมาแปรงฟันล่างด้านซ้าย ขยับแปรงสั้นๆ เบาๆ ค่ะ';
             } else if (brushRemaining > 0) {
                 if (statusEl) statusEl.textContent = 'ช่วงที่ 4 / 4';
-                if (guideEl) guideEl.textContent = 'แปรงฟันล่างด้านขวา และแปรงลิ้นเบาๆ ก่อนบ้วนปากครับ';
+                if (guideEl) guideEl.textContent = 'แปรงฟันล่างด้านขวา และแปรงลิ้นเบาๆ ก่อนบ้วนปากค่ะ';
             } else {
                 if (statusEl) statusEl.textContent = 'เสร็จสมบูรณ์!';
-                if (guideEl) guideEl.textContent = '🎉 เก่งมากครับ! แปรงฟันครบ 2 นาทีแล้ว บ้วนปากให้สะอาดนะครับ';
+                if (guideEl) guideEl.textContent = '🎉 เก่งมากค่ะ! แปรงฟันครบ 2 นาทีแล้ว บ้วนปากให้สะอาดนะคะ';
             }
         }
 
@@ -965,7 +965,7 @@
             }
 
             if (brushRemaining === TOTAL_BRUSH_SECONDS) {
-                speakThai('เริ่มจับเวลาแปรงฟัน 2 นาทีครับ เริ่มจากแปรงฟันบนด้านขวาก่อนนะครับ');
+                speakThai('เริ่มจับเวลาแปรงฟัน 2 นาทีครับ เริ่มจากแปรงฟันบนด้านขวาก่อนนะคะ');
             }
 
             updateTimerDisplay();
@@ -975,11 +975,11 @@
                 updateTimerDisplay();
 
                 if (brushRemaining === 90) {
-                    speakThai('ครบ 30 วินาทีแล้ว เปลี่ยนมาแปรงฟันบนด้านซ้ายครับ');
+                    speakThai('ครบ 30 วินาทีแล้ว เปลี่ยนมาแปรงฟันบนด้านซ้ายค่ะ');
                 } else if (brushRemaining === 60) {
-                    speakThai('ผ่านไป 1 นาทีแล้ว เปลี่ยนมาแปรงฟันล่างด้านซ้ายครับ');
+                    speakThai('ผ่านไป 1 นาทีแล้ว เปลี่ยนมาแปรงฟันล่างด้านซ้ายค่ะ');
                 } else if (brushRemaining === 30) {
-                    speakThai('อีก 30 วินาทีสุดท้าย เปลี่ยนมาแปรงฟันล่างด้านขวาและแปรงลิ้นเบาๆ ครับ');
+                    speakThai('อีก 30 วินาทีสุดท้าย เปลี่ยนมาแปรงฟันล่างด้านขวาและแปรงลิ้นเบาๆ ค่ะ');
                 } else if (brushRemaining <= 0) {
                     clearInterval(brushInterval);
                     isBrushingRunning = false;
@@ -989,7 +989,7 @@
                         lucide.createIcons();
                     }
                     playChimeSound();
-                    speakThai('ครบ 2 นาทีแล้วครับ เก่งมากครับ อย่าลืมบ้วนปากให้สะอาดนะครับ');
+                    speakThai('ครบ 2 นาทีแล้วค่ะ เก่งมากค่ะ อย่าลืมบ้วนปากให้สะอาดนะคะ');
                 }
             }, 1000);
         }
@@ -1075,13 +1075,13 @@
             currentAlarmTaskId = task.id;
             document.getElementById('alarm-icon').textContent = task.icon;
             document.getElementById('alarm-category-badge').textContent =
-                task.category === 'oral' ? '🦷 ได้เวลาดูแลช่องปากแล้วครับ' : '🍲 ได้เวลารับประทานอาหารแล้วครับ';
+                task.category === 'oral' ? '🦷 ได้เวลาดูแลช่องปากแล้วครับ' : '🍲 ได้เวลารับประทานอาหารแล้วค่ะ';
             document.getElementById('alarm-title').textContent = `${task.title} (${task.time} น.)`;
             document.getElementById('alarm-desc').textContent = task.desc;
             document.getElementById('alarm-modal').classList.remove('hidden');
 
             playChimeSound();
-            speakThai(`ถึงเวลา ${task.time} นาฬิกาแล้วครับ ${task.title} ${task.desc}`);
+            speakThai(`ถึงเวลา ${task.time} นาฬิกาแล้วค่ะ ${task.title} ${task.desc}`);
             if (window.lucide) lucide.createIcons();
         }
 
@@ -1093,7 +1093,7 @@
                     task.completed = true;
                     saveData();
                     renderTasks();
-                    showToast(`บันทึก "${task.title}" เรียบร้อยแล้วครับ`);
+                    showToast(`บันทึก "${task.title}" เรียบร้อยแล้วค่ะ`);
                 }
             }
             currentAlarmTaskId = null;
@@ -1152,7 +1152,7 @@
             saveData();
             renderTasks();
             closeResetModal();
-            showToast('รีเซ็ตเช็กลิสต์สำหรับวันใหม่เรียบร้อยครับ');
+            showToast('รีเซ็ตเช็กลิสต์สำหรับวันใหม่เรียบร้อยค่ะ');
         }
 
         // แสดงข้อความแจ้งเตือนสั้นๆ (Toast)
@@ -1228,7 +1228,7 @@
             return {
                 name: 'ดูแลสุขภาพวัยเก๋า - แจ้งเตือนแปรงฟันและอาหาร',
                 short_name: 'ดูแลวัยเก๋า',
-                description: 'แอปแจ้งเตือนการแปรงฟันและการรับประทานอาหารที่มีประโยชน์สำหรับผู้สูงอายุ',
+                description: 'แอปแจ้งเตือนการแปรงฟันและการรับประทานอาหารที่มีประโยชน์สำหรับผู้สูงอายุพัฒนาโดย จตุพร ดีถี',
                 start_url: './index.html',
                 display: 'standalone',
                 background_color: '#FDFBF7',
