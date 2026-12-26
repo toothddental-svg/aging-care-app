@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ดูแลสุขภาพวัยเก๋า - แจ้งเตือนแปรงฟันและอาหารเพื่อสุขภาพ</title>
+    <!-- ตั้งค่า PWA สำหรับปักหมุดหน้าจอหลักมือถือ (iOS / Android) -->
+    <meta name="theme-color" content="#065F46">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ดูแลวัยเก๋า">
+    <link id="dynamic-manifest" rel="manifest" href="manifest.json">
+    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="192x192" href="">
+    <link id="favicon-icon" rel="icon" type="image/png" href="">
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Sarabun และ Prompt จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- โหลดไอคอน Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #FDFBF7; /* สีครีมอ่อน สบายตา ลดแสงสะท้อน */
+            color: #1E293B; /* สีเทาเข้มเกือบดำ คอนทราสต์สูง อ่านง่าย */
+            font-size: 22px;
+            line-height: 1.6;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* แอนิเมชันสำหรับตัวจับเวลาแปรงฟัน */
+        @keyframes pulse-gentle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .animate-pulse-gentle {
+            animation: pulse-gentle 2s infinite ease-in-out;
+        }
+        /* ปรับแต่ง Scrollbar ให้ใหญ่ขึ้นเล็กน้อย */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94A3B8;
+            border-radius: 6px;
+        }
+        /* ซ่อนแถบเลื่อนแนวนอน */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-28 select-none">
+
+    <!-- ส่วนหัว (Header) แสดงเวลาปัจจุบันและคำทักทาย -->
+    <header class="bg-gradient-to-r from-emerald-800 to-teal-900 text-white shadow-lg rounded-b-3xl p-6 sm:p-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <span id="greeting-icon" class="text-4xl">☀️</span>
+                        <h1 id="greeting-text" class="text-3xl sm:text-4xl font-bold tracking-wide">สวัสดีตอนเช้าครับ</h1>
+                    </div>
+                    <p id="current-date" class="text-xl sm:text-2xl text-emerald-100 font-medium">วันศุกร์ที่ 25 ธันวาคม 2569</p>
+                </div>
+                
+                <!-- กล่องแสดงเวลาขนาดใหญ่ -->
+                <div class="bg-white/15 backdrop-blur-sm border-2 border-white/30 rounded-2xl px-6 py-4 text-center md:text-right">
+                    <p class="text-lg text-emerald-100 mb-1">เวลาปัจจุบัน</p>
+                    <div id="current-time" class="text-4xl sm:text-5xl font-bold font-heading tracking-wider text-amber-300">
+                        00:00:00
+                    </div>
+                </div>
+            </div>
+
+            <!-- แถบความคืบหน้าประจำวัน (Daily Progress) -->
+            <div class="mt-6 bg-white text-slate-800 rounded-2xl p-5 shadow-md">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="text-2xl font-bold font-heading text-emerald-900 flex items-center gap-2">
+                        <i data-lucide="award" class="w-8 h-8 text-amber-500"></i>
+                        ภารกิจสุขภาพวันนี้
+                    </span>
+                    <span id="progress-text" class="text-2xl font-bold text-emerald-700">สำเร็จ 0 / 7 รายการ</span>
+                </div>
+                <!-- แถบหลอดความคืบหน้า -->
+                <div class="w-full bg-slate-200 rounded-full h-6 overflow-hidden border border-slate-300">
+                    <div id="progress-bar" class="bg-emerald-600 h-full rounded-full transition-all duration-500 flex items-center justify-end pr-2 text-white text-sm font-bold" style="width: 0%">
+                    </div>
+                </div>
+                <!-- แถวดาวให้กำลังใจ -->
+                <div id="stars-container" class="flex flex-wrap items-center justify-between mt-3 pt-3 border-t border-slate-200 gap-2">
+                    <p id="encouragement-msg" class="text-xl text-slate-700 font-medium">เริ่มต้นวันใหม่ด้วยรอยยิ้มและสุขภาพที่ดีนะครับ</p>
+                    <div id="star-icons" class="flex gap-1 text-3xl">
+                        <!-- ดาวจะถูกสร้างด้วย JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- แถบเมนูนำทางขนาดใหญ่ (Navigation Tabs) -->
+    <nav class="max-w-4xl mx-auto px-4 mt-6">
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 bg-amber-100/80 p-2.5 rounded-2xl border-2 border-amber-200 shadow-sm">
+            <button onclick="switchTab('checklist')" id="tab-checklist" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-2 py-4 px-3 rounded-xl font-heading font-bold text-xl sm:text-2xl transition-all bg-emerald-700 text-white shadow-md">
+                <i data-lucide="check-square" class="w-7 h-7 sm:w-8 sm:h-8"></i>
+                <span>เช็กลิสต์วันนี้</span>
+            </button>
+            <button onclick="switchTab('brushing')" id="tab-brushing" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-2 py-4 px-3 rounded-xl font-heading font-bold text-xl sm:text-2xl transition-all text-slate-800 hover:bg-amber-200/70">
+                <i data-lucide="sparkles" class="w-7 h-7 sm:w-8 sm:h-8 text-sky-600"></i>
+                <span>จับเวลาแปรงฟัน</span>
+            </button>
+            <button onclick="switchTab('food')" id="tab-food" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-2 py-4 px-3 rounded-xl font-heading font-bold text-xl sm:text-2xl transition-all text-slate-800 hover:bg-amber-200/70">
+                <i data-lucide="utensils" class="w-7 h-7 sm:w-8 sm:h-8 text-orange-600"></i>
+                <span>เมนูแนะนำ</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- พื้นที่เนื้อหาหลัก -->
+    <main class="max-w-4xl mx-auto px-4 mt-6">
+
+        <!-- ========================================== -->
+        <!-- หน้าที่ 1: เช็กลิสต์ประจำวันและการแจ้งเตือน -->
+        <!-- ========================================== -->
+        <section id="view-checklist" class="space-y-8">
+            
+            <!-- แถบปุ่มควบคุมเสียงและทดสอบแจ้งเตือน -->
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="bg-sky-600 text-white p-3 rounded-xl">
+                        <i data-lucide="bell-ring" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-sky-950">ระบบเสียงแจ้งเตือน</h2>
+                        <p class="text-lg text-sky-800">กดปุ่มด้านขวาเพื่อทดลองฟังเสียงเตือน</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-3 w-full sm:w-auto">
+                    <button onclick="testNotification()" class="flex-1 sm:flex-none bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-heading font-bold text-xl px-6 py-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+                        <i data-lucide="volume-2" class="w-7 h-7"></i>
+                        <span>ทดสอบเสียงเตือน</span>
+                    </button>
+                    <button onclick="confirmResetDay()" class="bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-700 font-heading font-bold text-xl px-5 py-4 rounded-xl shadow-sm flex items-center justify-center gap-2 transition" title="เริ่มวันใหม่">
+                        <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+                        <span>รีเซ็ต</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- แถบปักหมุดแอปบนหน้าจอหลักมือถือ (PWA & GitHub Pages Kit) -->
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <img id="pwa-preview-badge" src="" alt="ไอคอนแอปดูแลวัยเก๋า" class="w-14 h-14 rounded-2xl shadow border-2 border-emerald-600 bg-emerald-800 flex-shrink-0">
+                    <div>
+                        <h2 class="text-2xl font-bold text-emerald-950">ปักหมุดแอปบนหน้าจอหลักมือถือ</h2>
+                        <p class="text-lg text-emerald-800">เปิดใช้งานเต็มจอเหมือนแอปจริง และดาวน์โหลดไฟล์สำหรับ GitHub Pages</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-3 w-full sm:w-auto">
+                    <button id="btn-install-pwa" onclick="triggerInstallPrompt()" class="hidden flex-1 sm:flex-none bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-heading font-bold text-xl px-5 py-3.5 rounded-xl shadow-md items-center justify-center gap-2 transition">
+                        <i data-lucide="download" class="w-6 h-6"></i>
+                        <span>ติดตั้งลงเครื่อง</span>
+                    </button>
+                    <button onclick="openPwaModal()" class="flex-1 sm:flex-none bg-white hover:bg-emerald-100 border-2 border-emerald-600 text-emerald-900 font-heading font-bold text-xl px-5 py-3.5 rounded-xl shadow-sm flex items-center justify-center gap-2 transition">
+                        <i data-lucide="smartphone" class="w-6 h-6"></i>
+                        <span>วิธีปักหมุด & ไฟล์ไอคอน</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- หมวดที่ 1: การแปรงฟันและดูแลช่องปาก -->
+            <div class="bg-white border-2 border-sky-200 rounded-3xl p-6 shadow-md">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-sky-100">
+                    <div class="flex items-center gap-3">
+                        <span class="text-4xl">🦷</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-sky-900">1. การแปรงฟันและดูแลช่องปาก</h2>
+                    </div>
+                    <button onclick="switchTab('brushing')" class="bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-xl px-5 py-3 rounded-xl flex items-center justify-center gap-2 transition">
+                        <i data-lucide="timer" class="w-6 h-6"></i>
+                        <span>เปิดจับเวลา 2 นาที</span>
+                    </button>
+                </div>
+                
+                <div id="oral-tasks-list" class="space-y-4">
+                    <!-- รายการจะถูกสร้างด้วย JavaScript -->
+                </div>
+            </div>
+
+            <!-- หมวดที่ 2: การรับประทานอาหารที่มีประโยชน์ -->
+            <div class="bg-white border-2 border-orange-200 rounded-3xl p-6 shadow-md">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-orange-100">
+                    <div class="flex items-center gap-3">
+                        <span class="text-4xl">🍲</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-orange-900">2. อาหารที่มีประโยชน์ครบมื้อ</h2>
+                    </div>
+                    <button onclick="switchTab('food')" class="bg-orange-100 hover:bg-orange-200 text-orange-900 font-bold text-xl px-5 py-3 rounded-xl flex items-center justify-center gap-2 transition">
+                        <i data-lucide="book-open" class="w-6 h-6"></i>
+                        <span>ดูไอเดียเมนูอาหาร</span>
+                    </button>
+                </div>
+                
+                <div id="food-tasks-list" class="space-y-4">
+                    <!-- รายการจะถูกสร้างด้วย JavaScript -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- หน้าที่ 2: ตัวจับเวลาแปรงฟัน 2 นาที (Timer)   -->
+        <!-- ========================================== -->
+        <section id="view-brushing" class="hidden">
+            <div class="bg-white border-2 border-sky-200 rounded-3xl p-6 sm:p-10 shadow-lg text-center">
+                <h2 class="text-3xl sm:text-4xl font-bold text-sky-950 mb-2">ตัวจับเวลาแปรงฟัน 2 นาที</h2>
+                <p class="text-xl sm:text-2xl text-slate-600 mb-8">แปรงฟันให้สะอาดทั่วถึงทั้ง 4 มุมปาก เพื่อสุขภาพเหงือกและฟันที่แข็งแรง</p>
+
+                <!-- วงกลมแสดงเวลาและแอนิเมชัน -->
+                <div class="relative w-72 h-72 sm:w-80 sm:h-80 mx-auto mb-8 flex items-center justify-center">
+                    <!-- วงแหวนพื้นหลัง -->
+                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="8"></circle>
+                        <circle id="timer-ring" cx="50" cy="50" r="45" fill="none" stroke="#0284C7" stroke-width="8" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="0" class="transition-all duration-1000"></circle>
+                    </svg>
+                    
+                    <!-- ตัวเลขเวลาตรงกลาง -->
+                    <div id="timer-display-box" class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span id="tooth-emoji" class="text-6xl mb-2">🪥</span>
+                        <div id="timer-text" class="text-5xl sm:text-6xl font-bold font-heading text-sky-950">02:00</div>
+                        <span id="timer-status" class="text-xl font-bold text-sky-700 mt-1">พร้อมเริ่มแปรงฟัน</span>
+                    </div>
+                </div>
+
+                <!-- กล่องคำแนะนำตำแหน่งการแปรงฟันตามช่วงเวลา -->
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 mb-8 max-w-2xl mx-auto">
+                    <p class="text-lg font-bold text-amber-800 uppercase tracking-wider mb-1">คำแนะนำตอนนี้</p>
+                    <p id="brushing-guide-text" class="text-2xl sm:text-3xl font-bold text-slate-900">
+                        กดปุ่ม "เริ่มแปรงฟัน" ด้านล่างได้เลยครับ
+                    </p>
+                </div>
+
+                <!-- ปุ่มควบคุมขนาดใหญ่ -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-xl mx-auto">
+                    <button id="btn-start-timer" onclick="toggleBrushingTimer()" class="w-full sm:w-auto flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-heading font-bold text-2xl sm:text-3xl py-5 px-8 rounded-2xl shadow-lg flex items-center justify-center gap-3 transition">
+                        <i data-lucide="play" class="w-8 h-8 fill-current"></i>
+                        <span>เริ่มแปรงฟัน</span>
+                    </button>
+                    
+                    <button onclick="resetBrushingTimer()" class="w-full sm:w-auto bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 font-heading font-bold text-2xl py-5 px-8 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
+                        <i data-lucide="rotate-ccw" class="w-7 h-7"></i>
+                        <span>เริ่มใหม่</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- หน้าที่ 3: แนะนำอาหารเพื่อสุขภาพสำหรับผู้สูงอายุ -->
+        <!-- ========================================== -->
+        <section id="view-food" class="hidden space-y-6">
+            <div class="bg-orange-50 border-2 border-orange-200 rounded-3xl p-6 shadow-sm">
+                <h2 class="text-3xl font-bold text-orange-950 mb-2">เมนูอาหารเพื่อสุขภาพวัยเก๋า</h2>
+                <p class="text-xl text-orange-900">คัดสรรเมนูย่อยง่าย เคี้ยวง่าย สารอาหารครบ 5 หมู่ กดปุ่ม <span class="font-bold underline">"ฟังเสียงอ่าน"</span> เพื่อฟังรายละเอียดได้ครับ</p>
+                
+                <!-- ปุ่มเลือกมื้ออาหาร -->
+                <div class="flex flex-wrap gap-3 mt-5">
+                    <button onclick="filterFood('all')" id="filter-all" class="food-filter-btn bg-orange-600 text-white font-bold text-xl px-6 py-3 rounded-xl shadow">ทั้งหมด</button>
+                    <button onclick="filterFood('breakfast')" id="filter-breakfast" class="food-filter-btn bg-white text-slate-800 border-2 border-orange-200 font-bold text-xl px-6 py-3 rounded-xl">☀️ มื้อเช้า</button>
+                    <button onclick="filterFood('lunch')" id="filter-lunch" class="food-filter-btn bg-white text-slate-800 border-2 border-orange-200 font-bold text-xl px-6 py-3 rounded-xl">🌤️ มื้อกลางวัน</button>
+                    <button onclick="filterFood('snack')" id="filter-snack" class="food-filter-btn bg-white text-slate-800 border-2 border-orange-200 font-bold text-xl px-6 py-3 rounded-xl">🍌 มื้อว่าง</button>
+                    <button onclick="filterFood('dinner')" id="filter-dinner" class="food-filter-btn bg-white text-slate-800 border-2 border-orange-200 font-bold text-xl px-6 py-3 rounded-xl">🌙 มื้อเย็น</button>
+                </div>
+            </div>
+
+            <!-- รายการการ์ดเมนูอาหาร -->
+            <div id="food-recommendations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- การ์ดเมนูจะถูกสร้างด้วย JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- หน้าต่างป๊อปอัปแจ้งเตือนขนาดใหญ่ (Alarm Modal) -->
+    <!-- ========================================== -->
+    <div id="alarm-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-xl w-full p-8 text-center shadow-2xl animate-bounce-once">
+            <div class="w-24 h-24 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-5 text-6xl shadow-inner">
+                <span id="alarm-icon">⏰</span>
+            </div>
+            <span id="alarm-category-badge" class="inline-block bg-emerald-100 text-emerald-900 font-bold text-xl px-5 py-1.5 rounded-full mb-3">
+                ได้เวลาดูแลสุขภาพแล้วครับ
+            </span>
+            <h3 id="alarm-title" class="text-3xl sm:text-4xl font-bold text-slate-900 mb-3">
+                แปรงฟันหลังอาหารเช้า
+            </h3>
+            <p id="alarm-desc" class="text-2xl text-slate-700 mb-8">
+                อย่าลืมแปรงฟันนาน 2 นาที เพื่อฟันที่แข็งแรงนะครับ
+            </p>
+            
+            <div class="flex flex-col gap-4">
+                <button onclick="acknowledgeAlarm(true)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-2xl sm:text-3xl py-5 px-6 rounded-2xl shadow-lg flex items-center justify-center gap-3">
+                    <i data-lucide="check-circle" class="w-8 h-8"></i>
+                    <span>รับทราบ และทำเรียบร้อย</span>
+                </button>
+                <button onclick="acknowledgeAlarm(false)" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-heading font-bold text-2xl py-4 px-6 rounded-2xl">
+                    ปิดหน้าต่างนี้ (ไว้ทำทีหลัง)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- หน้าต่างแก้ไขเวลาแจ้งเตือน (Edit Time Modal) -->
+    <!-- ========================================== -->
+    <div id="edit-time-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-slate-300 rounded-3xl max-w-md w-full p-7 shadow-2xl">
+            <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">ตั้งเวลาแจ้งเตือน</h3>
+            <p id="edit-task-name" class="text-xl text-emerald-800 font-bold mb-6">รายการ...</p>
+            
+            <label class="block text-xl font-bold text-slate-700 mb-2">เลือกเวลาที่ต้องการ (ชั่วโมง : นาที)</label>
+            <input type="time" id="edit-time-input" class="w-full text-4xl font-bold text-center p-4 border-2 border-emerald-500 rounded-2xl bg-emerald-50 text-slate-900 mb-6 focus:outline-none focus:ring-4 focus:ring-emerald-300">
+            
+            <div class="flex gap-3">
+                <button onclick="saveEditedTime()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-2xl py-4 rounded-xl shadow">
+                    บันทึกเวลา
+                </button>
+                <button onclick="closeEditModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-heading font-bold text-2xl py-4 rounded-xl">
+                    ยกเลิก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- กล่องยืนยันการรีเซ็ตข้อมูล (แทน confirm())   -->
+    <!-- ========================================== -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-slate-300 rounded-3xl max-w-md w-full p-7 text-center shadow-2xl">
+            <div class="text-5xl mb-3">🔄</div>
+            <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">เริ่มเช็กลิสต์วันใหม่?</h3>
+            <p class="text-xl text-slate-600 mb-6">เครื่องหมายถูกทั้งหมดของวันนี้จะถูกล้างออก เพื่อเริ่มต้นวันใหม่ครับ</p>
+            <div class="flex gap-3">
+                <button onclick="executeResetDay()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-heading font-bold text-2xl py-4 rounded-xl shadow">
+                    ยืนยันเริ่มใหม่
+                </button>
+                <button onclick="closeResetModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-heading font-bold text-2xl py-4 rounded-xl">
+                    ยกเลิก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กล่องข้อความแจ้งเตือนสั้นๆ ด้านล่าง (Toast Message) -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white text-xl font-bold px-8 py-4 rounded-2xl shadow-2xl z-50 hidden transition-opacity duration-300 text-center min-w-[300px]">
+        ข้อความแจ้งเตือน
+    </div>
+
+    <!-- ========================================== -->
+    <!-- หน้าต่างคู่มือปักหมุดหน้าจอหลัก & ดาวน์โหลดไฟล์ PWA -->
+    <!-- ========================================== -->
+    <div id="pwa-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white border-2 border-emerald-400 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-4 pb-4 mb-5 border-b-2 border-slate-100">
+                <div class="flex items-center gap-3">
+                    <img id="pwa-modal-icon" src="" alt="โลโก้แอป" class="w-16 h-16 rounded-2xl shadow-md border-2 border-emerald-600">
+                    <div>
+                        <h3 class="text-2xl sm:text-3xl font-bold text-slate-900">ปักหมุดหน้าจอหลัก (PWA)</h3>
+                        <p class="text-lg text-emerald-700 font-bold">ชื่อแอป: ดูแลวัยเก๋า</p>
+                    </div>
+                </div>
+                <button onclick="closePwaModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 p-3 rounded-2xl">
+                    <i data-lucide="x" class="w-7 h-7"></i>
+                </button>
+            </div>
+
+            <!-- วิธีปักหมุดบนมือถือ -->
+            <div class="space-y-4 mb-6">
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+                    <h4 class="text-xl font-bold text-sky-950 mb-1">📱 สำหรับมือถือ Android (Chrome)</h4>
+                    <p class="text-lg text-slate-800">กดปุ่ม <strong>จุด 3 จุด (⋮)</strong> มุมขวาบนของเบราว์เซอร์ &rarr; เลือก <strong>"เพิ่มลงในหน้าจอหลัก" (Add to Home screen)</strong> หรือ <strong>"ติดตั้งแอป"</strong></p>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                    <h4 class="text-xl font-bold text-amber-950 mb-1">🍎 สำหรับ iPhone / iPad (Safari)</h4>
+                    <p class="text-lg text-slate-800">กดปุ่ม <strong>แชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)</strong> ด้านล่าง &rarr; เลื่อนหาและกด <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></p>
+                </div>
+            </div>
+
+            <!-- ดาวน์โหลดไฟล์สำหรับอัปโหลดขึ้น GitHub Pages -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 mb-6">
+                <h4 class="text-xl font-bold text-slate-900 mb-2">📦 ชุดไฟล์สำหรับอัปโหลดขึ้น GitHub Pages</h4>
+                <p class="text-lg text-slate-600 mb-4">หากอัปโหลดขึ้น GitHub Pages สามารถกดดาวน์โหลดไฟล์เหล่านี้ไปวางในโฟลเดอร์เดียวกับ <code class="bg-slate-200 px-2 py-0.5 rounded font-bold">index.html</code> เพื่อให้แสดงไอคอนและทำงานออฟไลน์ได้สมบูรณ์ครับ:</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    <button onclick="downloadPwaFile('manifest.json')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-heading font-bold text-lg py-3.5 px-4 rounded-xl shadow flex items-center justify-center gap-2">
+                        <i data-lucide="file-code" class="w-6 h-6"></i>
+                        <span>ดาวน์โหลด manifest.json</span>
+                    </button>
+                    <button onclick="downloadPwaFile('sw.js')" class="bg-sky-700 hover:bg-sky-800 text-white font-heading font-bold text-lg py-3.5 px-4 rounded-xl shadow flex items-center justify-center gap-2">
+                        <i data-lucide="cpu" class="w-6 h-6"></i>
+                        <span>ดาวน์โหลด sw.js</span>
+                    </button>
+                    <button onclick="downloadIconPng(192)" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-heading font-bold text-lg py-3.5 px-4 rounded-xl shadow flex items-center justify-center gap-2">
+                        <i data-lucide="image" class="w-6 h-6"></i>
+                        <span>โหลดไอคอน icon-192.png</span>
+                    </button>
+                    <button onclick="downloadIconPng(512)" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-heading font-bold text-lg py-3.5 px-4 rounded-xl shadow flex items-center justify-center gap-2">
+                        <i data-lucide="image" class="w-6 h-6"></i>
+                        <span>โหลดไอคอน icon-512.png</span>
+                    </button>
+                </div>
+
+                <details class="bg-white border border-slate-300 rounded-xl p-3">
+                    <summary class="text-lg font-bold text-slate-800 cursor-pointer">ดูตัวอย่างโค้ด manifest.json และ sw.js</summary>
+                    <div class="mt-3 space-y-3 text-sm">
+                        <div>
+                            <p class="font-bold text-emerald-800 mb-1">manifest.json:</p>
+                            <pre id="code-manifest-preview" class="bg-slate-900 text-emerald-300 p-3 rounded-lg overflow-x-auto"></pre>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sky-800 mb-1">sw.js (Service Worker):</p>
+                            <pre id="code-sw-preview" class="bg-slate-900 text-sky-300 p-3 rounded-lg overflow-x-auto"></pre>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <button onclick="closePwaModal()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-heading font-bold text-2xl py-4 rounded-2xl">
+                ปิดหน้าต่างนี้
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- สคริปต์การทำงานทั้งหมดของแอปพลิเคชัน        -->
+    <!-- ========================================== -->
+    <script>
+        // ==========================================
+        // 1. ข้อมูลเริ่มต้น (เช็กลิสต์และเมนูอาหาร)
+        // ==========================================
+        const DEFAULT_TASKS = [
+            // หมวดการแปรงฟันและดูแลช่องปาก (oral)
+            {
+                id: 'oral-1',
+                category: 'oral',
+                time: '07:30',
+                title: 'แปรงฟันหลังอาหารเช้า',
+                desc: 'แปรงฟันนาน 2 นาที แปรงลิ้นเบาๆ และบ้วนน้ำให้สะอาด',
+                icon: '🪥',
+                completed: false,
+                notifiedToday: false
+            },
+            {
+                id: 'oral-2',
+                category: 'oral',
+                time: '12:30',
+                title: 'บ้วนปากหรือแปรงฟันหลังมื้อกลางวัน',
+                desc: 'ช่วยลดเศษอาหารตกค้าง ป้องกันฟันผุและเหงือกอักเสบ',
+                icon: '💧',
+                completed: false,
+                notifiedToday: false
+            },
+            {
+                id: 'oral-3',
+                category: 'oral',
+                time: '20:30',
+                title: 'แปรงฟันก่อนเข้านอน (สำคัญมาก)',
+                desc: 'แปรงฟันให้สะอาดทั่วถึงทุกซี่ และงดทานอาหารหลังแปรงฟัน',
+                icon: '🌙',
+                completed: false,
+                notifiedToday: false
+            },
+            // หมวดอาหารที่มีประโยชน์ (food)
+            {
+                id: 'food-1',
+                category: 'food',
+                time: '07:00',
+                title: 'รับประทานอาหารเช้าที่มีประโยชน์',
+                desc: 'เน้นโปรตีนย่อยง่าย เช่น ข้าวต้มปลา ไข่ตุ๋น และผักต้มสุก',
+                icon: '🥣',
+                completed: false,
+                notifiedToday: false
+            },
+            {
+                id: 'food-2',
+                category: 'food',
+                time: '12:00',
+                title: 'รับประทานอาหารกลางวันครบ 5 หมู่',
+                desc: 'เคี้ยวอาหารให้ละเอียด ดื่มน้ำเปล่าตามให้เพียงพอ',
+                icon: '🍲',
+                completed: false,
+                notifiedToday: false
+            },
+            {
+                id: 'food-3',
+                category: 'food',
+                time: '15:00',
+                title: 'อาหารว่างยามบ่าย (ผลไม้เนื้อนิ่ม)',
+                desc: 'เช่น กล้วยน้ำว้าสุก มะละกอสุก หรือนมถั่วเหลืองหวานน้อย',
+                icon: '🍌',
+                completed: false,
+                notifiedToday: false
+            },
+            {
+                id: 'food-4',
+                category: 'food',
+                time: '18:00',
+                title: 'รับประทานอาหารเย็นย่อยง่าย',
+                desc: 'ทานก่อนเข้านอนอย่างน้อย 3-4 ชั่วโมง เพื่อให้หลับสบาย',
+                icon: '🥗',
+                completed: false,
+                notifiedToday: false
+            }
+        ];
+
+        const FOOD_RECOMMENDATIONS = [
+            {
+                id: 'm1',
+                meal: 'breakfast',
+                mealLabel: '☀️ มื้อเช้า',
+                title: 'ข้าวต้มปลาช่อนทรงเครื่อง',
+                emoji: '🐟',
+                ingredients: 'ข้าวหอมมะลิต้มนิ่ม เนื้อปลาช่อนแล่ไร้ก้าง ขิงซอย ขึ้นฉ่าย',
+                benefits: 'โปรตีนสูง ย่อยง่ายมาก ขิงช่วยให้เลือดลมไหลเวียนดีและลดอาการท้องอืด'
+            },
+            {
+                id: 'm2',
+                meal: 'breakfast',
+                mealLabel: '☀️ มื้อเช้า',
+                title: 'ไข่ตุ๋นทรงเครื่องเต้าหู้ไข่',
+                emoji: '🥚',
+                ingredients: 'ไข่ไก่ เต้าหู้ไข่ไก่ หมูสับละเอียด แครอทหั่นเต๋าต้มเปื่อย',
+                benefits: 'เนื้อสัมผัสนุ่ม เคี้ยวง่าย บำรุงสมองและกล้ามเนื้อ เหมาะสำหรับผู้สูงอายุ'
+            },
+            {
+                id: 'm3',
+                meal: 'lunch',
+                mealLabel: '🌤️ มื้อกลางวัน',
+                title: 'แกงจืดตำลึงเต้าหู้หมูสับ',
+                emoji: '🥬',
+                ingredients: 'ใบตำลึงอ่อน เต้าหู้ขาวอ่อน หมูสับไม่ติดมัน น้ำซุปกระดูกอ่อน',
+                benefits: 'มีวิตามินเอสูงช่วยบำรุงสายตา มีกากใยช่วยให้ระบบขับถ่ายทำงานปกติ'
+            },
+            {
+                id: 'm4',
+                meal: 'lunch',
+                mealLabel: '🌤️ มื้อกลางวัน',
+                title: 'ปลานึ่งซีอิ๊วและผักลวก',
+                emoji: '🥦',
+                ingredients: 'เนื้อปลากะพงนึ่ง บรอกโคลีต้มนิ่ม ฟักทองนึ่ง ข้าวกล้องหุงนิ่ม',
+                benefits: 'อุดมด้วยโอเมก้า 3 บำรุงหัวใจและสมอง ไขมันต่ำ ย่อยง่าย'
+            },
+            {
+                id: 'm5',
+                meal: 'snack',
+                mealLabel: '🍌 มื้อว่าง',
+                title: 'กล้วยน้ำว้าสุก และน้ำเต้าหู้',
+                emoji: '🥛',
+                ingredients: 'กล้วยน้ำว้าสุกงอม 1 ผล น้ำเต้าหู้อุ่นๆ สูตรหวานน้อยหรือไม่มีน้ำตาล',
+                benefits: 'ให้พลังงานพอเหมาะ มีโพแทสเซียมและแคลเซียมช่วยบำรุงกระดูกและหัวใจ'
+            },
+            {
+                id: 'm6',
+                meal: 'snack',
+                mealLabel: '🍌 มื้อว่าง',
+                title: 'มะละกอสุกหั่นชิ้นพอดีคำ',
+                emoji: '🧡',
+                ingredients: 'มะละกอสุกแช่เย็นเล็กน้อย ปอกเปลือกและเอาเมล็ดออกให้หมด',
+                benefits: 'เนื้อนุ่มกลืนง่าย ช่วยย่อยอาหารและป้องกันอาการท้องผูกในผู้สูงอายุ'
+            },
+            {
+                id: 'm7',
+                meal: 'dinner',
+                mealLabel: '🌙 มื้อเย็น',
+                title: 'ซุปฟักทองเนื้อเนียน',
+                emoji: '🎃',
+                ingredients: 'ฟักทองนึ่งบดละเอียด น้ำซุปผัก นมสดไขมันต่ำเล็กน้อย',
+                benefits: 'อุ่นท้อง ย่อยง่าย ไม่หนักท้องก่อนนอน อุดมด้วยเบต้าแคโรทีนต้านอนุมูลอิสระ'
+            },
+            {
+                id: 'm8',
+                meal: 'dinner',
+                mealLabel: '🌙 มื้อเย็น',
+                title: 'โจ๊กข้าวโอ๊ตอกไก่ฉีก',
+                emoji: '🥣',
+                ingredients: 'ข้าวโอ๊ตต้มสุก เนื้ออกไก่ต้มฉีกฝอยละเอียด ต้นหอมซอย',
+                benefits: 'ช่วยควบคุมระดับน้ำตาลและไขมันในเลือด ทำให้นอนหลับสนิทตลอดคืน'
+            }
+        ];
+
+        // ==========================================
+        // 2. ตัวแปรสถานะและการจัดการ LocalStorage
+        // ==========================================
+        const STORAGE_KEY = 'elderly_care_data_v1';
+        let tasks = [];
+        let editingTaskId = null;
+        let currentAlarmTaskId = null;
+        let lastCheckedMinute = '';
+
+        // โหลดข้อมูลจาก LocalStorage (รีเซ็ตสถานะติ๊กถูกอัตโนมัติเมื่อขึ้นวันใหม่)
+        function loadData() {
+            const todayStr = new Date().toDateString();
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.tasks) && parsed.tasks.length > 0) {
+                        tasks = parsed.tasks;
+                        if (parsed.date !== todayStr) {
+                            tasks.forEach(t => {
+                                t.completed = false;
+                                t.notifiedToday = false;
+                            });
+                            saveData();
+                        }
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('ไม่สามารถอ่านข้อมูลเก่าได้ ใช้ค่าเริ่มต้นแทน:', e);
+            }
+            tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+            saveData();
+        }
+
+        function saveData() {
+            try {
+                const payload = {
+                    date: new Date().toDateString(),
+                    tasks: tasks
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.warn('ไม่สามารถบันทึกข้อมูลได้:', e);
+            }
+        }
+
+        // ==========================================
+        // 3. ระบบเสียงอ่านภาษาไทย (Text-to-Speech) & เสียงกระดิ่ง
+        // ==========================================
+        function speakThai(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('เบราว์เซอร์นี้ไม่รองรับเสียงอ่านออกเสียงครับ');
+                return;
+            }
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'th-TH';
+                utterance.rate = 0.9; // พูดช้าลงเล็กน้อยเพื่อให้ผู้สูงอายุฟังชัดเจน
+                utterance.pitch = 1.0;
+
+                const voices = window.speechSynthesis.getVoices();
+                const thaiVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('th'));
+                if (thaiVoice) {
+                    utterance.voice = thaiVoice;
+                }
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.warn('ข้อผิดพลาดระบบเสียงพูด:', e);
+            }
+        }
+
+        function playChimeSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 โทนเสียงนุ่มนวล
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.22);
+                    gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.22);
+                    gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + idx * 0.22 + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.22 + 0.65);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.22);
+                    osc.stop(ctx.currentTime + idx * 0.22 + 0.7);
+                });
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 4. ระบบนาฬิกา คำทักทาย และการตรวจสอบเวลาแจ้งเตือน
+        // ==========================================
+        function updateClockAndGreeting() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+
+            const pad = (n) => String(n).padStart(2, '0');
+            const timeStr = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+            const hhmm = `${pad(hours)}:${pad(minutes)}`;
+
+            const timeEl = document.getElementById('current-time');
+            if (timeEl) timeEl.textContent = timeStr;
+
+            // วันที่ภาษาไทย พ.ศ.
+            const thaiDays = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+            const thaiMonths = [
+                'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+            ];
+            const dateStr = `วัน${thaiDays[now.getDay()]}ที่ ${now.getDate()} ${thaiMonths[now.getMonth()]} ${now.getFullYear() + 543}`;
+            const dateEl = document.getElementById('current-date');
+            if (dateEl) dateEl.textContent = dateStr;
+
+            // คำทักทายตามช่วงเวลา
+            let greeting = 'สวัสดีตอนเช้าครับ';
+            let greetIcon = '☀️';
+            if (hours >= 12 && hours < 16) {
+                greeting = 'สวัสดีตอนบ่ายครับ';
+                greetIcon = '🌤️';
+            } else if (hours >= 16 && hours < 19) {
+                greeting = 'สวัสดีตอนเย็นครับ';
+                greetIcon = '🌅';
+            } else if (hours >= 19 || hours < 5) {
+                greeting = 'สวัสดีตอนค่ำครับ';
+                greetIcon = '🌙';
+            }
+            const greetTextEl = document.getElementById('greeting-text');
+            const greetIconEl = document.getElementById('greeting-icon');
+            if (greetTextEl) greetTextEl.textContent = greeting;
+            if (greetIconEl) greetIconEl.textContent = greetIcon;
+
+            // ตรวจสอบการแจ้งเตือนเมื่อถึงเวลาที่ตั้งไว้
+            if (hhmm !== lastCheckedMinute) {
+                lastCheckedMinute = hhmm;
+                const dueTask = tasks.find(t => t.time === hhmm && !t.completed && !t.notifiedToday);
+                if (dueTask) {
+                    dueTask.notifiedToday = true;
+                    saveData();
+                    triggerAlarmModal(dueTask);
+                }
+            }
+        }
+
+        // ==========================================
+        // 5. การแสดงผลเช็กลิสต์และแถบความคืบหน้า
+        // ==========================================
+        function renderTasks() {
+            const oralContainer = document.getElementById('oral-tasks-list');
+            const foodContainer = document.getElementById('food-tasks-list');
+            if (!oralContainer || !foodContainer) return;
+
+            oralContainer.innerHTML = '';
+            foodContainer.innerHTML = '';
+
+            tasks.forEach(task => {
+                const isDone = task.completed;
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-2xl border-2 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                    isDone
+                        ? 'bg-emerald-50/90 border-emerald-400'
+                        : 'bg-slate-50 border-slate-200 hover:border-amber-400'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-4 cursor-pointer flex-1" onclick="toggleTask('${task.id}')">
+                        <button type="button" aria-label="ทำเครื่องหมายว่าทำแล้ว" class="mt-1 w-11 h-11 rounded-xl border-2 flex items-center justify-center flex-shrink-0 transition ${
+                            isDone
+                                ? 'bg-emerald-600 border-emerald-600 text-white shadow'
+                                : 'bg-white border-slate-400 text-transparent hover:border-emerald-600'
+                        }">
+                            <i data-lucide="check" class="w-8 h-8 stroke-[3]"></i>
+                        </button>
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="inline-flex items-center gap-1.5 bg-amber-200 text-slate-900 font-heading font-bold text-xl px-3.5 py-1 rounded-xl">
+                                    ⏰ ${task.time} น.
+                                </span>
+                                <span class="text-3xl">${task.icon}</span>
+                                <h3 class="text-2xl font-bold ${isDone ? 'line-through text-emerald-900 opacity-80' : 'text-slate-900'}">
+                                    ${task.title}
+                                </h3>
+                            </div>
+                            <p class="text-xl ${isDone ? 'text-emerald-800' : 'text-slate-600'}">${task.desc}</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-200">
+                        <button type="button" onclick="speakTask('${task.id}')" class="flex-1 sm:flex-none bg-sky-100 hover:bg-sky-200 text-sky-950 font-heading font-bold text-xl px-4 py-3 rounded-xl flex items-center justify-center gap-2 transition">
+                            <i data-lucide="volume-2" class="w-6 h-6"></i>
+                            <span>ฟัง</span>
+                        </button>
+                        <button type="button" onclick="openEditModal('${task.id}')" class="flex-1 sm:flex-none bg-white hover:bg-amber-100 border-2 border-slate-300 text-slate-800 font-heading font-bold text-xl px-4 py-3 rounded-xl flex items-center justify-center gap-2 transition">
+                            <i data-lucide="clock" class="w-6 h-6"></i>
+                            <span>แก้เวลา</span>
+                        </button>
+                    </div>
+                `;
+
+                if (task.category === 'oral') {
+                    oralContainer.appendChild(card);
+                } else {
+                    foodContainer.appendChild(card);
+                }
+            });
+
+            updateProgress();
+            lucide.createIcons();
+        }
+
+        function toggleTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            task.completed = !task.completed;
+            saveData();
+            renderTasks();
+
+            if (task.completed) {
+                showToast(`เยี่ยมมากครับ! "${task.title}" เรียบร้อยแล้ว`);
+                speakThai(`เยี่ยมมากครับ ทำรายการ ${task.title} เรียบร้อยแล้ว`);
+            }
+        }
+
+        function speakTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            speakThai(`เวลา ${task.time} นาฬิกา ${task.title} ${task.desc}`);
+        }
+
+        function updateProgress() {
+            const total = tasks.length;
+            const doneCount = tasks.filter(t => t.completed).length;
+            const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+            const progressText = document.getElementById('progress-text');
+            const progressBar = document.getElementById('progress-bar');
+            const msgEl = document.getElementById('encouragement-msg');
+            const starsEl = document.getElementById('star-icons');
+
+            if (progressText) progressText.textContent = `สำเร็จ ${doneCount} / ${total} รายการ`;
+            if (progressBar) {
+                progressBar.style.width = `${percent}%`;
+                progressBar.textContent = percent >= 15 ? `${percent}%` : '';
+            }
+
+            if (starsEl) {
+                starsEl.innerHTML = tasks.map(t => (t.completed ? '⭐' : '☆')).join('');
+            }
+
+            if (msgEl) {
+                if (doneCount === 0) {
+                    msgEl.textContent = 'เริ่มต้นวันใหม่ด้วยรอยยิ้มและสุขภาพที่ดีนะครับ';
+                } else if (doneCount < total) {
+                    msgEl.textContent = `ยอดเยี่ยมครับ! ทำสำเร็จไปแล้ว ${doneCount} รายการ สู้ๆ นะครับ`;
+                } else {
+                    msgEl.textContent = '🎉 ยินดีด้วยครับ! วันนี้คุณดูแลสุขภาพครบทุกรายการแล้ว';
+                }
+            }
+        }
+
+        // ==========================================
+        // 6. การสลับแท็บหน้าจอ (Navigation)
+        // ==========================================
+        function switchTab(tabName) {
+            const views = ['checklist', 'brushing', 'food'];
+            views.forEach(v => {
+                const viewEl = document.getElementById(`view-${v}`);
+                const btnEl = document.getElementById(`tab-${v}`);
+                if (!viewEl || !btnEl) return;
+
+                if (v === tabName) {
+                    viewEl.classList.remove('hidden');
+                    btnEl.classList.add('bg-emerald-700', 'text-white', 'shadow-md');
+                    btnEl.classList.remove('text-slate-800', 'hover:bg-amber-200/70');
+                } else {
+                    viewEl.classList.add('hidden');
+                    btnEl.classList.remove('bg-emerald-700', 'text-white', 'shadow-md');
+                    btnEl.classList.add('text-slate-800', 'hover:bg-amber-200/70');
+                }
+            });
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 7. ตัวจับเวลาแปรงฟัน 2 นาที (120 วินาที)
+        // ==========================================
+        const TOTAL_BRUSH_SECONDS = 120;
+        let brushRemaining = TOTAL_BRUSH_SECONDS;
+        let brushInterval = null;
+        let isBrushingRunning = false;
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(brushRemaining / 60);
+            const secs = brushRemaining % 60;
+            const timerText = document.getElementById('timer-text');
+            const timerRing = document.getElementById('timer-ring');
+            const statusEl = document.getElementById('timer-status');
+            const guideEl = document.getElementById('brushing-guide-text');
+            const emojiEl = document.getElementById('tooth-emoji');
+
+            if (timerText) {
+                timerText.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            if (timerRing) {
+                const circumference = 283;
+                const offset = circumference - (brushRemaining / TOTAL_BRUSH_SECONDS) * circumference;
+                timerRing.style.strokeDashoffset = offset;
+            }
+
+            if (!isBrushingRunning && brushRemaining === TOTAL_BRUSH_SECONDS) {
+                if (statusEl) statusEl.textContent = 'พร้อมเริ่มแปรงฟัน';
+                if (guideEl) guideEl.textContent = 'กดปุ่ม "เริ่มแปรงฟัน" ด้านล่างได้เลยครับ';
+                if (emojiEl) emojiEl.classList.remove('animate-pulse-gentle');
+                return;
+            }
+
+            if (brushRemaining > 90) {
+                if (statusEl) statusEl.textContent = 'ช่วงที่ 1 / 4';
+                if (guideEl) guideEl.textContent = 'แปรงฟันบนด้านขวา ทั้งด้านนอกและด้านในเบาๆ ครับ';
+            } else if (brushRemaining > 60) {
+                if (statusEl) statusEl.textContent = 'ช่วงที่ 2 / 4';
+                if (guideEl) guideEl.textContent = 'เปลี่ยนมาแปรงฟันบนด้านซ้ายให้ทั่วถึงครับ';
+            } else if (brushRemaining > 30) {
+                if (statusEl) statusEl.textContent = 'ช่วงที่ 3 / 4';
+                if (guideEl) guideEl.textContent = 'เปลี่ยนมาแปรงฟันล่างด้านซ้าย ขยับแปรงสั้นๆ เบาๆ ครับ';
+            } else if (brushRemaining > 0) {
+                if (statusEl) statusEl.textContent = 'ช่วงที่ 4 / 4';
+                if (guideEl) guideEl.textContent = 'แปรงฟันล่างด้านขวา และแปรงลิ้นเบาๆ ก่อนบ้วนปากครับ';
+            } else {
+                if (statusEl) statusEl.textContent = 'เสร็จสมบูรณ์!';
+                if (guideEl) guideEl.textContent = '🎉 เก่งมากครับ! แปรงฟันครบ 2 นาทีแล้ว บ้วนปากให้สะอาดนะครับ';
+            }
+        }
+
+        function toggleBrushingTimer() {
+            const btn = document.getElementById('btn-start-timer');
+            const emojiEl = document.getElementById('tooth-emoji');
+
+            if (isBrushingRunning) {
+                clearInterval(brushInterval);
+                isBrushingRunning = false;
+                if (emojiEl) emojiEl.classList.remove('animate-pulse-gentle');
+                if (btn) {
+                    btn.innerHTML = '<i data-lucide="play" class="w-8 h-8 fill-current"></i><span>แปรงต่อ</span>';
+                    lucide.createIcons();
+                }
+                return;
+            }
+
+            if (brushRemaining <= 0) {
+                brushRemaining = TOTAL_BRUSH_SECONDS;
+            }
+
+            isBrushingRunning = true;
+            if (emojiEl) emojiEl.classList.add('animate-pulse-gentle');
+            if (btn) {
+                btn.innerHTML = '<i data-lucide="pause" class="w-8 h-8 fill-current"></i><span>หยุดชั่วคราว</span>';
+                lucide.createIcons();
+            }
+
+            if (brushRemaining === TOTAL_BRUSH_SECONDS) {
+                speakThai('เริ่มจับเวลาแปรงฟัน 2 นาทีครับ เริ่มจากแปรงฟันบนด้านขวาก่อนนะครับ');
+            }
+
+            updateTimerDisplay();
+
+            brushInterval = setInterval(() => {
+                brushRemaining--;
+                updateTimerDisplay();
+
+                if (brushRemaining === 90) {
+                    speakThai('ครบ 30 วินาทีแล้ว เปลี่ยนมาแปรงฟันบนด้านซ้ายครับ');
+                } else if (brushRemaining === 60) {
+                    speakThai('ผ่านไป 1 นาทีแล้ว เปลี่ยนมาแปรงฟันล่างด้านซ้ายครับ');
+                } else if (brushRemaining === 30) {
+                    speakThai('อีก 30 วินาทีสุดท้าย เปลี่ยนมาแปรงฟันล่างด้านขวาและแปรงลิ้นเบาๆ ครับ');
+                } else if (brushRemaining <= 0) {
+                    clearInterval(brushInterval);
+                    isBrushingRunning = false;
+                    if (emojiEl) emojiEl.classList.remove('animate-pulse-gentle');
+                    if (btn) {
+                        btn.innerHTML = '<i data-lucide="play" class="w-8 h-8 fill-current"></i><span>เริ่มแปรงฟัน</span>';
+                        lucide.createIcons();
+                    }
+                    playChimeSound();
+                    speakThai('ครบ 2 นาทีแล้วครับ เก่งมากครับ อย่าลืมบ้วนปากให้สะอาดนะครับ');
+                }
+            }, 1000);
+        }
+
+        function resetBrushingTimer() {
+            clearInterval(brushInterval);
+            isBrushingRunning = false;
+            brushRemaining = TOTAL_BRUSH_SECONDS;
+            const btn = document.getElementById('btn-start-timer');
+            if (btn) {
+                btn.innerHTML = '<i data-lucide="play" class="w-8 h-8 fill-current"></i><span>เริ่มแปรงฟัน</span>';
+                lucide.createIcons();
+            }
+            updateTimerDisplay();
+        }
+
+        // ==========================================
+        // 8. หน้าเมนูแนะนำอาหารเพื่อสุขภาพ
+        // ==========================================
+        function renderFoodRecommendations(filterMeal) {
+            const grid = document.getElementById('food-recommendations-grid');
+            if (!grid) return;
+
+            const filtered = filterMeal === 'all'
+                ? FOOD_RECOMMENDATIONS
+                : FOOD_RECOMMENDATIONS.filter(item => item.meal === filterMeal);
+
+            grid.innerHTML = filtered.map(item => `
+                <article class="bg-white border-2 border-orange-200 rounded-3xl p-6 shadow-md flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="bg-orange-100 text-orange-900 font-bold text-lg px-4 py-1 rounded-full">
+                                ${item.mealLabel}
+                            </span>
+                            <span class="text-5xl">${item.emoji}</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">${item.title}</h3>
+                        <div class="space-y-2 text-xl">
+                            <p class="text-slate-700"><strong class="text-slate-900">ส่วนประกอบ:</strong> ${item.ingredients}</p>
+                            <p class="text-emerald-900 bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+                                <strong>ประโยชน์:</strong> ${item.benefits}
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="speakFoodItem('${item.id}')" class="w-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-heading font-bold text-xl py-4 px-5 rounded-2xl shadow flex items-center justify-center gap-2 transition">
+                        <i data-lucide="volume-2" class="w-7 h-7"></i>
+                        <span>ฟังเสียงอ่านเมนูนี้</span>
+                    </button>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function filterFood(meal) {
+            document.querySelectorAll('.food-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-orange-600', 'text-white', 'shadow');
+                btn.classList.add('bg-white', 'text-slate-800', 'border-2', 'border-orange-200');
+            });
+            const activeBtn = document.getElementById(`filter-${meal}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-orange-600', 'text-white', 'shadow');
+                activeBtn.classList.remove('bg-white', 'text-slate-800', 'border-2', 'border-orange-200');
+            }
+            renderFoodRecommendations(meal);
+        }
+
+        function speakFoodItem(foodId) {
+            const item = FOOD_RECOMMENDATIONS.find(f => f.id === foodId);
+            if (!item) return;
+            speakThai(`เมนูแนะนำ ${item.title} ส่วนประกอบคือ ${item.ingredients} ประโยชน์คือ ${item.benefits}`);
+        }
+
+        // ==========================================
+        // 9. หน้าต่างแจ้งเตือน ปรับเวลา และรีเซ็ตวันใหม่
+        // ==========================================
+        function triggerAlarmModal(task) {
+            if (!task) {
+                task = (Array.isArray(tasks) && tasks[0]) || DEFAULT_TASKS[0];
+            }
+            if (!task) return;
+
+            currentAlarmTaskId = task.id;
+            document.getElementById('alarm-icon').textContent = task.icon;
+            document.getElementById('alarm-category-badge').textContent =
+                task.category === 'oral' ? '🦷 ได้เวลาดูแลช่องปากแล้วครับ' : '🍲 ได้เวลารับประทานอาหารแล้วครับ';
+            document.getElementById('alarm-title').textContent = `${task.title} (${task.time} น.)`;
+            document.getElementById('alarm-desc').textContent = task.desc;
+            document.getElementById('alarm-modal').classList.remove('hidden');
+
+            playChimeSound();
+            speakThai(`ถึงเวลา ${task.time} นาฬิกาแล้วครับ ${task.title} ${task.desc}`);
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function acknowledgeAlarm(markCompleted) {
+            document.getElementById('alarm-modal').classList.add('hidden');
+            if (markCompleted && currentAlarmTaskId) {
+                const task = tasks.find(t => t.id === currentAlarmTaskId);
+                if (task && !task.completed) {
+                    task.completed = true;
+                    saveData();
+                    renderTasks();
+                    showToast(`บันทึก "${task.title}" เรียบร้อยแล้วครับ`);
+                }
+            }
+            currentAlarmTaskId = null;
+        }
+
+        function testNotification() {
+            if (!Array.isArray(tasks) || tasks.length === 0) {
+                loadData();
+            }
+            const nextTask = tasks.find(t => !t.completed) || tasks[0] || DEFAULT_TASKS[0];
+            triggerAlarmModal(nextTask);
+        }
+
+        function openEditModal(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            editingTaskId = taskId;
+            document.getElementById('edit-task-name').textContent = `${task.icon} ${task.title}`;
+            document.getElementById('edit-time-input').value = task.time;
+            document.getElementById('edit-time-modal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            editingTaskId = null;
+            document.getElementById('edit-time-modal').classList.add('hidden');
+        }
+
+        function saveEditedTime() {
+            const newTime = document.getElementById('edit-time-input').value;
+            if (!newTime || !editingTaskId) return;
+
+            const task = tasks.find(t => t.id === editingTaskId);
+            if (task) {
+                task.time = newTime;
+                task.notifiedToday = false;
+                saveData();
+                renderTasks();
+                showToast(`ตั้งเวลา "${task.title}" เป็น ${newTime} น. เรียบร้อยครับ`);
+            }
+            closeEditModal();
+        }
+
+        function confirmResetDay() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function executeResetDay() {
+            tasks.forEach(t => {
+                t.completed = false;
+                t.notifiedToday = false;
+            });
+            saveData();
+            renderTasks();
+            closeResetModal();
+            showToast('รีเซ็ตเช็กลิสต์สำหรับวันใหม่เรียบร้อยครับ');
+        }
+
+        // แสดงข้อความแจ้งเตือนสั้นๆ (Toast)
+        let toastTimeout = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast-box');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+
+        // ==========================================
+        // 10. ระบบ PWA, ไอคอนแอป และไฟล์สำหรับ GitHub Pages
+        // ==========================================
+        let deferredInstallPrompt = null;
+        const generatedIcons = {};
+
+        function generateAppIconDataUrl(size) {
+            if (generatedIcons[size]) return generatedIcons[size];
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // พื้นหลังสีเขียวมรกตมุมโค้งมน
+            const radius = size * 0.22;
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#065F46');
+            grad.addColorStop(1, '#0F766E');
+            ctx.fillStyle = grad;
+
+            ctx.beginPath();
+            ctx.moveTo(radius, 0);
+            ctx.lineTo(size - radius, 0);
+            ctx.quadraticCurveTo(size, 0, size, radius);
+            ctx.lineTo(size, size - radius);
+            ctx.quadraticCurveTo(size, size, size - radius, size);
+            ctx.lineTo(radius, size);
+            ctx.quadraticCurveTo(0, size, 0, size - radius);
+            ctx.lineTo(0, radius);
+            ctx.quadraticCurveTo(0, 0, radius, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // วงกลมสีครีมอ่อนตรงกลาง
+            ctx.fillStyle = '#FDFBF7';
+            ctx.beginPath();
+            ctx.arc(size / 2, size * 0.42, size * 0.30, 0, Math.PI * 2);
+            ctx.fill();
+
+            // อีโมจิรูปฟันและชามอาหาร
+            ctx.font = `${Math.round(size * 0.28)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🦷', size * 0.39, size * 0.43);
+            ctx.fillText('🍲', size * 0.61, size * 0.44);
+
+            // ข้อความชื่อแอปด้านล่าง
+            ctx.fillStyle = '#FDE68A';
+            ctx.font = `bold ${Math.round(size * 0.125)}px Prompt, Sarabun, sans-serif`;
+            ctx.fillText('ดูแลวัยเก๋า', size / 2, size * 0.83);
+
+            const dataUrl = canvas.toDataURL('image/png');
+            generatedIcons[size] = dataUrl;
+            return dataUrl;
+        }
+
+        function getManifestObject(icon192, icon512) {
+            return {
+                name: 'ดูแลสุขภาพวัยเก๋า - แจ้งเตือนแปรงฟันและอาหาร',
+                short_name: 'ดูแลวัยเก๋า',
+                description: 'แอปแจ้งเตือนการแปรงฟันและการรับประทานอาหารที่มีประโยชน์สำหรับผู้สูงอายุ',
+                start_url: './index.html',
+                display: 'standalone',
+                background_color: '#FDFBF7',
+                theme_color: '#065F46',
+                lang: 'th',
+                icons: [
+                    { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                    { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                ]
+            };
+        }
+
+        function getServiceWorkerCode() {
+            return `const CACHE_NAME = 'elderly-care-v1';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});`;
+        }
+
+        function setupPwaSupport() {
+            try {
+                const icon192 = generateAppIconDataUrl(192);
+                const icon512 = generateAppIconDataUrl(512);
+
+                const appleIcon = document.getElementById('apple-touch-icon');
+                const favIcon = document.getElementById('favicon-icon');
+                const badgeImg = document.getElementById('pwa-preview-badge');
+                const modalImg = document.getElementById('pwa-modal-icon');
+
+                if (appleIcon) appleIcon.href = icon192;
+                if (favIcon) favIcon.href = icon192;
+                if (badgeImg) badgeImg.src = icon192;
+                if (modalImg) modalImg.src = icon192;
+
+                // สร้าง Manifest แบบไดนามิกสำหรับการใช้งานไฟล์เดี่ยวหรือพรีวิว
+                const manifestObj = getManifestObject(icon192, icon512);
+                const manifestBlob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('dynamic-manifest');
+                if (manifestLink && window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
+                    manifestLink.href = manifestUrl;
+                }
+
+                // เตรียมตัวอย่างโค้ดในหน้าต่าง PWA Modal
+                const manifestPreview = document.getElementById('code-manifest-preview');
+                const swPreview = document.getElementById('code-sw-preview');
+                if (manifestPreview) {
+                    manifestPreview.textContent = JSON.stringify(getManifestObject('./icon-192.png', './icon-512.png'), null, 2);
+                }
+                if (swPreview) {
+                    swPreview.textContent = getServiceWorkerCode();
+                }
+
+                // ลงทะเบียน Service Worker เมื่อรันบน HTTPS / Localhost
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    navigator.serviceWorker.register('./sw.js').catch(() => {});
+                }
+            } catch (e) {
+                console.warn('PWA setup warning:', e);
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const installBtn = document.getElementById('btn-install-pwa');
+            if (installBtn) {
+                installBtn.classList.remove('hidden');
+                installBtn.classList.add('flex');
+            }
+        });
+
+        async function triggerInstallPrompt() {
+            if (!deferredInstallPrompt) {
+                openPwaModal();
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showToast('กำลังติดตั้งแอป "ดูแลวัยเก๋า" ลงในหน้าจอหลักครับ');
+            }
+            deferredInstallPrompt = null;
+        }
+
+        function openPwaModal() {
+            const modal = document.getElementById('pwa-modal');
+            if (modal) modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closePwaModal() {
+            const modal = document.getElementById('pwa-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function downloadPwaFile(filename) {
+            let content = '';
+            let mime = 'text/plain;charset=utf-8';
+            if (filename === 'manifest.json') {
+                content = JSON.stringify(getManifestObject('./icon-192.png', './icon-512.png'), null, 2);
+                mime = 'application/manifest+json;charset=utf-8';
+            } else if (filename === 'sw.js') {
+                content = getServiceWorkerCode();
+                mime = 'application/javascript;charset=utf-8';
+            }
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`ดาวน์โหลดไฟล์ ${filename} เรียบร้อยครับ`);
+        }
+
+        function downloadIconPng(size) {
+            const dataUrl = generateAppIconDataUrl(size);
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `icon-${size}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast(`ดาวน์โหลดไฟล์ icon-${size}.png เรียบร้อยครับ`);
+        }
+
+        // ==========================================
+        // 11. เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        // ==========================================
+        window.onload = function () {
+            loadData();
+            renderTasks();
+            renderFoodRecommendations('all');
+            updateClockAndGreeting();
+            updateTimerDisplay();
+            setupPwaSupport();
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => {
+                    window.speechSynthesis.getVoices();
+                };
+            }
+
+            setInterval(updateClockAndGreeting, 1000);
+        };
+    </script>
+</body>
+</html>
