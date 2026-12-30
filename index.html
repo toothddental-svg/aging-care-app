@@ -65,6 +65,51 @@
     <!-- ส่วนหัว (Header) แสดงเวลาปัจจุบันและคำทักทาย -->
     <header class="bg-gradient-to-r from-emerald-800 to-teal-900 text-white shadow-lg rounded-b-3xl p-6 sm:p-8">
         <div class="max-w-4xl mx-auto">
+            <!-- แถบตราคณะสาธารณสุขศาสตร์ มหาวิทยาลัยนเรศวร และชื่อผู้พัฒนาแอป -->
+            <div class="bg-white text-slate-800 rounded-2xl p-4 sm:p-5 mb-6 shadow-md border-2 border-sky-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+                    <!-- โลโก้ตราคณะ (อ้างอิงไฟล์ logo.png หรือใช้ SVG ตราคณะสำรองอัตโนมัติ) -->
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-full bg-white p-1 border-2 border-sky-600 shadow-sm flex items-center justify-center overflow-hidden">
+                        <img id="brand-logo-img" src="./logo.png" alt="ตราคณะสาธารณสุขศาสตร์ มหาวิทยาลัยนเรศวร" class="w-full h-full object-contain" onerror="this.style.display='none'; document.getElementById('brand-logo-svg').classList.remove('hidden');">
+                        <!-- ตราเวกเตอร์สำรอง (แสดงผลคมชัดทันทีแม้ยังไม่ได้อัปโหลดไฟล์ logo.png) -->
+                        <svg id="brand-logo-svg" class="hidden w-full h-full" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="คณะสาธารณสุขศาสตร์ มหาวิทยาลัยนเรศวร">
+                            <circle cx="100" cy="100" r="95" fill="#FFFFFF" stroke="#0284C7" stroke-width="5"/>
+                            <circle cx="100" cy="100" r="88" fill="none" stroke="#0284C7" stroke-width="2"/>
+                            <circle cx="100" cy="100" r="62" fill="none" stroke="#0284C7" stroke-width="2.5"/>
+                            <defs>
+                                <path id="topArc" d="M 28,100 A 72,72 0 1,1 172,100"/>
+                                <path id="bottomArc" d="M 24,104 A 76,76 0 0,0 176,104"/>
+                                <path id="innerTopArc" d="M 48,100 A 52,52 0 1,1 152,100"/>
+                            </defs>
+                            <text fill="#0284C7" font-size="11.5" font-weight="bold" font-family="Prompt, sans-serif" letter-spacing="0.8">
+                                <textPath href="#topArc" startOffset="50%" text-anchor="middle">FACULTY OF PUBLIC HEALTH</textPath>
+                            </text>
+                            <text fill="#0284C7" font-size="12" font-weight="bold" font-family="Prompt, sans-serif" letter-spacing="1">
+                                <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">NARESUAN UNIVERSITY</textPath>
+                            </text>
+                            <text fill="#0284C7" font-size="11" font-weight="bold" font-family="Sarabun, sans-serif">
+                                <textPath href="#innerTopArc" startOffset="50%" text-anchor="middle">คณะสาธารณสุขศาสตร์</textPath>
+                            </text>
+                            <!-- สัญลักษณ์ช้างทรงเครื่องตรงกลาง -->
+                            <text x="100" y="106" font-size="42" text-anchor="middle" dominant-baseline="middle">🐘</text>
+                            <path d="M 55,126 Q 100,145 145,126 L 140,140 Q 100,157 60,140 Z" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+                            <text x="100" y="140" fill="#0284C7" font-size="9.5" font-weight="bold" font-family="Sarabun, sans-serif" text-anchor="middle">มหาวิทยาลัยนเรศวร</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="inline-block bg-sky-100 text-sky-900 font-bold text-base px-3 py-0.5 rounded-full mb-1">
+                            คณะสาธารณสุขศาสตร์ มหาวิทยาลัยนเรศวร
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                            แอปดูแลสุขภาพช่องปากผู้สูงอายุ
+                        </h2>
+                        <p class="text-lg text-slate-700 mt-0.5">
+                            พัฒนาโดย: <strong id="developer-name-display" class="text-emerald-800">จตุพร ดีถี นิสิตป.โท คณะสาธารณสุขศาสตร์ มหาวิทยาลัยนเรศวร</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-3 mb-2">
@@ -244,7 +289,7 @@
                 <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 mb-8 max-w-2xl mx-auto">
                     <p class="text-lg font-bold text-amber-800 uppercase tracking-wider mb-1">คำแนะนำตอนนี้</p>
                     <p id="brushing-guide-text" class="text-2xl sm:text-3xl font-bold text-slate-900">
-                        กดปุ่ม "เริ่มแปรงฟัน" ด้านล่างได้เลยค่ะ
+                        กดปุ่ม "เริ่มแปรงฟัน" ด้านล่างได้เลยนะคะ
                     </p>
                 </div>
 
@@ -260,6 +305,67 @@
                         <span>เริ่มใหม่</span>
                     </button>
                 </div>
+
+                <!-- ปุ่มเปิด-ปิดเพลงคลอตอนแปรงฟัน -->
+                <div class="mt-5 flex justify-center">
+                    <button id="btn-toggle-music" onclick="toggleBrushingMusic()" class="bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-950 font-heading font-bold text-xl px-6 py-3 rounded-2xl shadow-sm flex items-center justify-center gap-2.5 transition">
+                        <i data-lucide="music" class="w-6 h-6 text-sky-700"></i>
+                        <span id="music-toggle-label">เพลงคลอตอนแปรงฟัน: เปิดอยู่ 🎵</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ส่วนความรู้เกี่ยวกับสุขภาพช่องปากและขั้นตอนการแปรงฟันที่ถูกวิธี -->
+            <div class="mt-8 bg-white border-2 border-sky-200 rounded-3xl p-6 sm:p-8 shadow-lg space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-sky-100">
+                    <div class="flex items-center gap-3">
+                        <span class="text-4xl">📘</span>
+                        <div>
+                            <h3 class="text-2xl sm:text-3xl font-bold text-sky-950">วิธีแปรงฟันที่ถูกวิธีสำหรับวัยเก๋า</h3>
+                            <p class="text-lg text-slate-600">ทำตาม 5 ขั้นตอนง่ายๆ เพื่อป้องกันฟันผุและเหงือกอักเสบ</p>
+                        </div>
+                    </div>
+                    <button onclick="speakAllBrushingSteps()" class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-heading font-bold text-xl px-5 py-3.5 rounded-2xl shadow flex items-center justify-center gap-2 transition">
+                        <i data-lucide="volume-2" class="w-7 h-7"></i>
+                        <span>ฟังสรุปทั้งหมด</span>
+                    </button>
+                </div>
+
+                <!-- 5 ขั้นตอนการแปรงฟันที่ถูกวิธี -->
+                <div id="brushing-steps-list" class="grid grid-cols-1 gap-4">
+                    <!-- ขั้นตอนจะถูกสร้างด้วย JavaScript -->
+                </div>
+
+                <!-- เกร็ดความรู้ดูแลช่องปากผู้สูงอายุ -->
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <h4 class="text-2xl font-bold text-emerald-950 flex items-center gap-2">
+                            <span>💡</span> เกร็ดความรู้ดูแลสุขภาพช่องปากวัยเก๋า
+                        </h4>
+                        <button onclick="speakOralHealthTips()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-heading font-bold text-lg px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2 transition">
+                            <i data-lucide="volume-2" class="w-6 h-6"></i>
+                            <span>ฟังเกร็ดความรู้</span>
+                        </button>
+                    </div>
+                    <ul class="space-y-3 text-xl text-slate-800">
+                        <li class="flex items-start gap-3">
+                            <span class="text-emerald-600 font-bold">✔</span>
+                            <span><strong>เลือกแปรงและยาสีฟัน:</strong> ใช้แปรงสีฟันขนนุ่มพิเศษ ด้ามจับถนัดมือ และยาสีฟันผสมฟลูออไรด์ (1,000 - 1,500 ppm)</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-emerald-600 font-bold">✔</span>
+                            <span><strong>สูตร 2-2-2 จำง่าย:</strong> แปรงฟันอย่างน้อยวันละ <strong>2</strong> ครั้ง นานครั้งละ <strong>2</strong> นาที และงดทานอาหารหลังแปรงฟัน <strong>2</strong> ชั่วโมง</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-emerald-600 font-bold">✔</span>
+                            <span><strong>ดูแลฟันปลอม (ถ้ามี):</strong> ถอดฟันปลอมล้างทำความสะอาดหลังอาหารทุกมื้อ และถอดแช่น้ำสะอาดก่อนเข้านอนเสมอ</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-emerald-600 font-bold">✔</span>
+                            <span><strong>ลดอาการปากแห้ง:</strong> จิบน้ำเปล่าบ่อยๆ ระหว่างวัน ช่วยลดคราบจุลินทรีย์และช่วยให้กลืนอาหารง่ายขึ้น</span>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </section>
 
@@ -269,7 +375,7 @@
         <section id="view-food" class="hidden space-y-6">
             <div class="bg-orange-50 border-2 border-orange-200 rounded-3xl p-6 shadow-sm">
                 <h2 class="text-3xl font-bold text-orange-950 mb-2">เมนูอาหารเพื่อสุขภาพวัยเก๋า</h2>
-                <p class="text-xl text-orange-900">คัดสรรเมนูย่อยง่าย เคี้ยวง่าย สารอาหารครบ 5 หมู่ กดปุ่ม <span class="font-bold underline">"ฟังเสียงอ่าน"</span> เพื่อฟังรายละเอียดได้ครับ</p>
+                <p class="text-xl text-orange-900">คัดสรรเมนูย่อยง่าย เคี้ยวง่าย สารอาหารครบ 5 หมู่ กดปุ่ม <span class="font-bold underline">"ฟังเสียงอ่าน"</span> เพื่อฟังรายละเอียดได้ค่ะ</p>
                 
                 <!-- ปุ่มเลือกมื้ออาหาร -->
                 <div class="flex flex-wrap gap-3 mt-5">
@@ -645,28 +751,180 @@
         }
 
         // ==========================================
-        // 3. ระบบเสียงอ่านภาษาไทย (Text-to-Speech) & เสียงกระดิ่ง
+        // 3. ระบบเสียงอ่านภาษาไทย (Text-to-Speech) & เสียงเพลง/กระดิ่ง
         // ==========================================
+        let speechUtteranceQueue = [];
+        let speechKeepAliveTimer = null;
+
+        function getBestThaiVoice() {
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return null;
+
+            const thaiVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('th'));
+            if (thaiVoices.length === 0) return null;
+
+            // จัดลำดับความสำคัญเลือกเสียงที่เป็นธรรมชาติที่สุด (เช่น Google ภาษาไทย, Premwadee, Niwat, Kanya)
+            const preferredKeywords = ['google', 'premwadee', 'niwat', 'natural', 'online', 'kanya', 'pattara'];
+            for (const kw of preferredKeywords) {
+                const match = thaiVoices.find(v => v.name.toLowerCase().includes(kw));
+                if (match) return match;
+            }
+            return thaiVoices[0];
+        }
+
         function speakThai(text) {
             if (!('speechSynthesis' in window)) {
-                showToast('เบราว์เซอร์นี้ไม่รองรับเสียงอ่านออกเสียงครับ');
+                showToast('เบราว์เซอร์นี้ไม่รองรับเสียงอ่านออกเสียงค่ะ');
                 return;
             }
             try {
                 window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'th-TH';
-                utterance.rate = 0.9; // พูดช้าลงเล็กน้อยเพื่อให้ผู้สูงอายุฟังชัดเจน
-                utterance.pitch = 1.0;
+                clearInterval(speechKeepAliveTimer);
 
-                const voices = window.speechSynthesis.getVoices();
-                const thaiVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('th'));
-                if (thaiVoice) {
-                    utterance.voice = thaiVoice;
-                }
-                window.speechSynthesis.speak(utterance);
+                // ปรับข้อความให้มีจังหวะเว้นวรรคที่เป็นธรรมชาติ ไม่ติดขัดหรือสะดุด
+                const naturalText = text
+                    .replace(/(\d{2}):(\d{2})\s*น\./g, '$1 นาฬิกา $2 นาที')
+                    .replace(/2-2-2/g, 'สอง สอง สอง')
+                    .replace(/\(/g, ' ')
+                    .replace(/\)/g, ' ');
+
+                // แบ่งประโยคยาวเป็นท่อนสั้นๆ เพื่อให้เบราว์เซอร์อ่านได้ลื่นไหลไม่สะดุดกลางคัน
+                const chunks = naturalText
+                    .split(/(?<=[.!?])\s+|\s+(?=ข้อ\s*\d+|ขั้นตอนที่\s*\d+|ประโยชน์คือ|ส่วนประกอบคือ)/)
+                    .map(s => s.trim())
+                    .filter(Boolean);
+
+                const selectedVoice = getBestThaiVoice();
+                speechUtteranceQueue = chunks.map(chunk => {
+                    const u = new SpeechSynthesisUtterance(chunk);
+                    u.lang = 'th-TH';
+                    u.rate = 0.96; // ความเร็วใกล้เคียงคนพูดปกติอย่างนุ่มนวล
+                    u.pitch = 1.03;
+                    u.volume = 1.0;
+                    if (selectedVoice) u.voice = selectedVoice;
+                    return u;
+                });
+
+                let currentIdx = 0;
+                const speakNext = () => {
+                    if (currentIdx >= speechUtteranceQueue.length) {
+                        clearInterval(speechKeepAliveTimer);
+                        return;
+                    }
+                    const currentUtterance = speechUtteranceQueue[currentIdx];
+                    currentUtterance.onend = () => {
+                        currentIdx++;
+                        speakNext();
+                    };
+                    currentUtterance.onerror = () => {
+                        clearInterval(speechKeepAliveTimer);
+                    };
+                    window.speechSynthesis.speak(currentUtterance);
+                };
+
+                // ป้องกันบั๊กเสียงหยุดเองใน Chrome เมื่อพูดข้อความยาว
+                speechKeepAliveTimer = setInterval(() => {
+                    if (!window.speechSynthesis.speaking) {
+                        clearInterval(speechKeepAliveTimer);
+                    } else {
+                        window.speechSynthesis.pause();
+                        window.speechSynthesis.resume();
+                    }
+                }, 10000);
+
+                speakNext();
             } catch (e) {
                 console.warn('ข้อผิดพลาดระบบเสียงพูด:', e);
+            }
+        }
+
+        // ระบบดนตรีบรรเลงทำนองสดใสขณะแปรงฟัน (Web Audio API)
+        let isBrushingMusicEnabled = true;
+        let musicLoopTimer = null;
+        let musicAudioCtx = null;
+        let musicNoteStep = 0;
+
+        // ทำนองเพลงบรรเลงจังหวะสบายๆ สดใส (ความยาว 32 จังหวะ วนซ้ำนุ่มนวล)
+        const BRUSHING_MELODY = [
+            523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
+            659.25, 783.99, 1046.50, 783.99, 698.46, 659.25, 587.33, 493.88,
+            523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25,
+            587.33, 698.46, 783.99, 659.25, 587.33, 493.88, 523.25, 0
+        ];
+
+        function startBrushingMusic() {
+            if (!isBrushingMusicEnabled) return;
+            stopBrushingMusic();
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!musicAudioCtx) {
+                    musicAudioCtx = new AudioCtx();
+                }
+                if (musicAudioCtx.state === 'suspended') {
+                    musicAudioCtx.resume();
+                }
+
+                musicNoteStep = 0;
+                const playNextMusicNote = () => {
+                    if (!isBrushingRunning || !isBrushingMusicEnabled) return;
+                    const freq = BRUSHING_MELODY[musicNoteStep % BRUSHING_MELODY.length];
+                    musicNoteStep++;
+
+                    if (freq > 0) {
+                        // ลดเสียงดนตรีลงเบาๆ อัตโนมัติระหว่างที่เสียงพูดกำลังอธิบาย
+                        const isSpeakingNow = ('speechSynthesis' in window) && window.speechSynthesis.speaking;
+                        const targetGain = isSpeakingNow ? 0.025 : 0.09;
+
+                        const now = musicAudioCtx.currentTime;
+                        const osc = musicAudioCtx.createOscillator();
+                        const gain = musicAudioCtx.createGain();
+                        osc.type = 'triangle'; // โทนเสียงคล้ายมาริมบา/กล่องดนตรี ฟังสบายหู
+                        osc.frequency.setValueAtTime(freq, now);
+
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.exponentialRampToValueAtTime(targetGain, now + 0.04);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+
+                        osc.connect(gain);
+                        gain.connect(musicAudioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.45);
+                    }
+                };
+
+                playNextMusicNote();
+                musicLoopTimer = setInterval(playNextMusicNote, 460);
+            } catch (e) {
+                console.warn('ไม่สามารถเล่นเสียงดนตรีได้:', e);
+            }
+        }
+
+        function stopBrushingMusic() {
+            clearInterval(musicLoopTimer);
+            musicLoopTimer = null;
+        }
+
+        function toggleBrushingMusic() {
+            isBrushingMusicEnabled = !isBrushingMusicEnabled;
+            const btn = document.getElementById('btn-toggle-music');
+            const label = document.getElementById('music-toggle-label');
+            if (isBrushingMusicEnabled) {
+                if (label) label.textContent = 'เพลงคลอตอนแปรงฟัน: เปิดอยู่ 🎵';
+                if (btn) {
+                    btn.classList.remove('bg-slate-200', 'border-slate-300', 'text-slate-700');
+                    btn.classList.add('bg-sky-100', 'border-sky-300', 'text-sky-950');
+                }
+                if (isBrushingRunning) startBrushingMusic();
+                showToast('เปิดเสียงเพลงคลอตอนแปรงฟันแล้วค่ะ');
+            } else {
+                if (label) label.textContent = 'เพลงคลอตอนแปรงฟัน: ปิดอยู่ 🔇';
+                if (btn) {
+                    btn.classList.remove('bg-sky-100', 'border-sky-300', 'text-sky-950');
+                    btn.classList.add('bg-slate-200', 'border-slate-300', 'text-slate-700');
+                }
+                stopBrushingMusic();
+                showToast('ปิดเสียงเพลงคลอแล้วค่ะ');
             }
         }
 
@@ -1004,6 +1262,46 @@
                 lucide.createIcons();
             }
             updateTimerDisplay();
+        }
+        function renderBrushingSteps() {
+            const container = document.getElementById('brushing-steps-list');
+            if (!container) return;
+
+            container.innerHTML = BRUSHING_STEPS.map(item => `
+                <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-700 text-white font-heading font-bold text-2xl flex items-center justify-center flex-shrink-0 shadow">
+                            ${item.step}
+                        </div>
+                        <div>
+                            <h4 class="text-2xl font-bold text-slate-900 mb-1">${item.icon} ${item.title}</h4>
+                            <p class="text-xl text-slate-700">${item.desc}</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="speakBrushingStep(${item.step})" class="bg-white hover:bg-sky-100 border-2 border-sky-300 text-sky-950 font-heading font-bold text-xl px-4 py-3 rounded-xl flex items-center justify-center gap-2 flex-shrink-0 transition">
+                        <i data-lucide="volume-2" class="w-6 h-6"></i>
+                        <span>ฟังขั้นตอนนี้</span>
+                    </button>
+                </div>
+            `).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function speakBrushingStep(stepNum) {
+            const item = BRUSHING_STEPS.find(s => s.step === stepNum);
+            if (!item) return;
+            speakThai(`ขั้นตอนที่ ${item.step} ${item.title} ${item.desc}`);
+        }
+
+        function speakAllBrushingSteps() {
+            const fullText = 'วิธีแปรงฟันที่ถูกวิธี 5 ขั้นตอนสำหรับวัยเก๋า ' +
+                BRUSHING_STEPS.map(s => `ขั้นตอนที่ ${s.step} ${s.title} ${s.desc}`).join(' ');
+            speakThai(fullText);
+        }
+
+        function speakOralHealthTips() {
+            speakThai('เกร็ดความรู้ดูแลสุขภาพช่องปากวัยเก๋า ข้อ 1 เลือกแปรงสีฟันขนนุ่มพิเศษ และยาสีฟันผสมฟลูออไรด์ ข้อ 2 ใช้สูตร 2 2 2 คือ แปรงฟันวันละ 2 ครั้ง นานครั้งละ 2 นาที และงดทานอาหารหลังแปรงฟัน 2 ชั่วโมง ข้อ 3 หากใส่ฟันปลอม ควรถอดล้างหลังอาหารทุกมื้อ และถอดแช่น้ำสะอาดก่อนนอน ข้อ 4 จิบน้ำเปล่าบ่อยๆ ระหว่างวันเพื่อลดอาการปากแห้งค่ะ');
         }
 
         // ==========================================
