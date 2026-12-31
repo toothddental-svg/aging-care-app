@@ -331,6 +331,57 @@
                     </button>
                 </div>
 
+                <!-- กล่องวิดีโอสาธิตการแปรงฟัน (รองรับ YouTube และไฟล์ MP4) -->
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h4 class="text-2xl font-bold text-sky-950 flex items-center gap-2">
+                                <span>🎬</span> วิดีโอสาธิตการแปรงฟันที่ถูกวิธี
+                            </h4>
+                            <p class="text-lg text-slate-600">สามารถวางลิงก์ YouTube หรืออัปโหลดไฟล์ <code class="font-bold text-sky-900">brushing.mp4</code> คู่กับ <code class="font-bold">index.html</code> ได้ทันที</p>
+                        </div>
+                        <button type="button" onclick="toggleVideoUrlEditor()" class="bg-white hover:bg-sky-100 border-2 border-sky-400 text-sky-950 font-heading font-bold text-lg px-4 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="link" class="w-5 h-5"></i>
+                            <span>เปลี่ยนลิงก์วิดีโอ</span>
+                        </button>
+                    </div>
+
+                    <!-- ฟอร์มแก้ไขลิงก์วิดีโอ (ซ่อนไว้เป็นค่าเริ่มต้น) -->
+                    <div id="video-url-editor" class="hidden bg-white border-2 border-sky-300 rounded-2xl p-4 mb-4 space-y-3">
+                        <label class="block text-lg font-bold text-slate-800">วางลิงก์วิดีโอ YouTube หรือลิงก์ไฟล์วิดีโอ (.mp4):</label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="brushing-video-url-input" placeholder="เช่น https://www.youtube.com/watch?v=... หรือ ./brushing.mp4" class="flex-1 text-lg p-3.5 border-2 border-sky-400 rounded-xl bg-sky-50 text-slate-900 focus:outline-none">
+                            <button type="button" onclick="saveBrushingVideoUrl()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-lg px-6 py-3.5 rounded-xl shadow">
+                                แสดงวิดีโอ
+                            </button>
+                            <button type="button" onclick="resetBrushingVideoUrl()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-heading font-bold text-lg px-4 py-3.5 rounded-xl">
+                                ค่าเริ่มต้น
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- กรอบแสดงผลวิดีโอขนาดใหญ่ (อัตราส่วน 16:9) -->
+                    <div class="relative w-full aspect-video bg-slate-900 rounded-2xl overflow-hidden shadow-md border-2 border-sky-300">
+                        <iframe id="brushing-youtube-frame" class="hidden w-full h-full" src="" title="วิดีโอสาธิตการแปรงฟันที่ถูกวิธี" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        <video id="brushing-local-video" class="hidden w-full h-full object-contain bg-black" controls playsinline preload="metadata">
+                            <source src="./brushing.mp4" type="video/mp4">
+                            เบราว์เซอร์ของคุณไม่รองรับการเล่นวิดีโอ
+                        </video>
+                        <!-- หน้าจอแนะนำเมื่อยังไม่ได้ใส่ลิงก์ YouTube หรือไฟล์ brushing.mp4 -->
+                        <div id="brushing-video-placeholder" class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-sky-900 to-emerald-900 text-white">
+                            <span class="text-6xl mb-3">🎥</span>
+                            <h5 class="text-2xl sm:text-3xl font-bold mb-2">พื้นที่แสดงวิดีโอสาธิตการแปรงฟัน</h5>
+                            <p class="text-lg sm:text-xl text-sky-100 max-w-xl mb-5">
+                                กดปุ่ม <strong>"เปลี่ยนลิงก์วิดีโอ"</strong> ด้านบนเพื่อวางลิงก์ YouTube หรือวางไฟล์ <code class="bg-white/20 px-2 py-0.5 rounded">brushing.mp4</code> ในโฟลเดอร์เดียวกับแอป
+                            </p>
+                            <button type="button" onclick="toggleVideoUrlEditor()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-heading font-bold text-xl px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 transition">
+                                <i data-lucide="plus-circle" class="w-6 h-6"></i>
+                                <span>ใส่ลิงก์วิดีโอ YouTube ตอนนี้</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 5 ขั้นตอนการแปรงฟันที่ถูกวิธี -->
                 <div id="brushing-steps-list" class="grid grid-cols-1 gap-4">
                     <!-- ขั้นตอนจะถูกสร้างด้วย JavaScript -->
@@ -830,11 +881,13 @@
         const STORAGE_KEY = 'elderly_care_tasks_v1';
         const DATE_KEY = 'elderly_care_date_v1';
         const DEV_NAME_KEY = 'elderly_care_dev_name_v1';
+        const VIDEO_URL_KEY = 'elderly_care_video_url_v1';
         let tasks = [];
         let lastCheckedMinute = '';
         let editingTaskId = null;
         let currentAlarmTaskId = null;
 
+        // ฟังก์ชันโหลดและจัดการชื่อผู้พัฒนาแอป
         function loadDeveloperName() {
             const savedDev = localStorage.getItem(DEV_NAME_KEY);
             const displayEl = document.getElementById('developer-name-display');
@@ -862,368 +915,271 @@
             const input = document.getElementById('developer-name-input');
             const displayEl = document.getElementById('developer-name-display');
             if (!input || !displayEl) return;
-
             const newName = input.value.trim();
-            if (!newName) {
-                showToast('กรุณากรอกชื่อผู้พัฒนาก่อนบันทึกครับ');
-                return;
+            if (newName) {
+                localStorage.setItem(DEV_NAME_KEY, newName);
+                displayEl.textContent = newName;
+                showToast('บันทึกชื่อผู้พัฒนาเรียบร้อยครับ');
             }
-            displayEl.textContent = newName;
-            localStorage.setItem(DEV_NAME_KEY, newName);
             closeDeveloperModal();
-            showToast('บันทึกชื่อผู้พัฒนาแอปเรียบร้อยครับ');
         }
 
+        // โหลดข้อมูลจาก LocalStorage หรือสร้างใหม่สำหรับวันใหม่
         function loadData() {
-            const todayStr = new Date().toDateString();
-            const savedDate = localStorage.getItem(DATE_KEY);
-            const savedTasks = localStorage.getItem(STORAGE_KEY);
+            try {
+                const todayStr = new Date().toLocaleDateString('th-TH');
+                const savedDate = localStorage.getItem(DATE_KEY);
+                const savedTasksRaw = localStorage.getItem(STORAGE_KEY);
 
-            if (savedTasks) {
-                try {
-                    tasks = JSON.parse(savedTasks);
-                    // หากขึ้นวันใหม่ ให้รีเซ็ตสถานะติ๊กถูกและการแจ้งเตือนอัตโนมัติ (แต่ยังคงเวลาที่ผู้ใช้ตั้งไว้)
+                if (savedTasksRaw) {
+                    const parsed = JSON.parse(savedTasksRaw);
                     if (savedDate !== todayStr) {
-                        tasks.forEach(t => {
-                            t.completed = false;
-                            t.notifiedToday = false;
-                        });
+                        tasks = parsed.map(t => ({
+                            ...t,
+                            completed: false,
+                            notifiedToday: false
+                        }));
                         localStorage.setItem(DATE_KEY, todayStr);
                         saveData();
+                    } else {
+                        tasks = parsed;
                     }
-                } catch (e) {
+                } else {
                     tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+                    localStorage.setItem(DATE_KEY, todayStr);
+                    saveData();
                 }
-            } else {
+            } catch (e) {
+                console.error('Error loading data:', e);
                 tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
-                localStorage.setItem(DATE_KEY, todayStr);
-                saveData();
             }
         }
 
         function saveData() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-        }
-
-        // ==========================================
-        // 3. ระบบเสียงอ่านภาษาไทย (Text-to-Speech) & เสียงเพลง/กระดิ่ง
-        // ==========================================
-        let speechUtteranceQueue = [];
-        let speechKeepAliveTimer = null;
-
-        function getBestThaiVoice() {
-            const voices = window.speechSynthesis.getVoices();
-            if (!voices || voices.length === 0) return null;
-
-            const thaiVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('th'));
-            if (thaiVoices.length === 0) return null;
-
-            // จัดลำดับความสำคัญเลือกเสียงที่เป็นธรรมชาติที่สุด (เช่น Google ภาษาไทย, Premwadee, Niwat, Kanya)
-            const preferredKeywords = ['google', 'premwadee', 'niwat', 'natural', 'online', 'kanya', 'pattara'];
-            for (const kw of preferredKeywords) {
-                const match = thaiVoices.find(v => v.name.toLowerCase().includes(kw));
-                if (match) return match;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            } catch (e) {
+                console.error('Error saving data:', e);
             }
-            return thaiVoices[0];
         }
 
-        function speakThai(text) {
+        // ==========================================
+        // 3. ระบบเสียงอ่านภาษาไทย (SpeechSynthesis) & ดนตรี
+        // ==========================================
+        let selectedThaiVoice = null;
+        let isBrushingMusicEnabled = true;
+        let musicInterval = null;
+        let audioCtx = null;
+
+        function initVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return;
+
+            selectedThaiVoice =
+                voices.find(v => v.lang.includes('th') && (v.name.includes('Google') || v.name.includes('Premwadee') || v.name.includes('Niwat'))) ||
+                voices.find(v => v.lang.includes('th'));
+        }
+
+        if ('speechSynthesis' in window) {
+            initVoices();
+            window.speechSynthesis.onvoiceschanged = initVoices;
+        }
+
+        function speakThai(text, isPriority = false) {
             if (!('speechSynthesis' in window)) {
-                showToast('เบราว์เซอร์นี้ไม่รองรับเสียงอ่านออกเสียงค่ะ');
+                showToast('เบราว์เซอร์นี้ไม่รองรับเสียงอ่านออกเสียงครับ');
                 return;
             }
             try {
                 window.speechSynthesis.cancel();
-                clearInterval(speechKeepAliveTimer);
+                const cleanText = text
+                    .replace(/(\d{2}):(\d{2})/g, '$1 นาฬิกา $2 นาที')
+                    .replace(/[/•✔💡📘🎬]/g, ' ');
 
-                // ปรับข้อความให้มีจังหวะเว้นวรรคที่เป็นธรรมชาติ ไม่ติดขัดหรือสะดุด
-                const naturalText = text
-                    .replace(/(\d{2}):(\d{2})\s*น\./g, '$1 นาฬิกา $2 นาที')
-                    .replace(/2-2-2/g, 'สอง สอง สอง')
-                    .replace(/\(/g, ' ')
-                    .replace(/\)/g, ' ');
+                const chunks = cleanText
+                    .split(/([.!?。]|\s{2,}|ค่ะ|ครับ)/)
+                    .reduce((acc, part) => {
+                        if (!part || !part.trim()) return acc;
+                        if (/^(ค่ะ|ครับ|[.!?。])$/.test(part.trim()) && acc.length > 0) {
+                            acc[acc.length - 1] += part;
+                        } else {
+                            acc.push(part.trim());
+                        }
+                        return acc;
+                    }, []);
 
-                // แบ่งประโยคยาวเป็นท่อนสั้นๆ เพื่อให้เบราว์เซอร์อ่านได้ลื่นไหลไม่สะดุดกลางคัน
-                const chunks = naturalText
-                    .split(/(?<=[.!?])\s+|\s+(?=ข้อ\s*\d+|ขั้นตอนที่\s*\d+|ประโยชน์คือ|ส่วนประกอบคือ)/)
-                    .map(s => s.trim())
-                    .filter(Boolean);
-
-                const selectedVoice = getBestThaiVoice();
-                speechUtteranceQueue = chunks.map(chunk => {
-                    const u = new SpeechSynthesisUtterance(chunk);
-                    u.lang = 'th-TH';
-                    u.rate = 0.96; // ความเร็วใกล้เคียงคนพูดปกติอย่างนุ่มนวล
-                    u.pitch = 1.03;
-                    u.volume = 1.0;
-                    if (selectedVoice) u.voice = selectedVoice;
-                    return u;
+                chunks.forEach((chunk) => {
+                    const utterance = new SpeechSynthesisUtterance(chunk);
+                    utterance.lang = 'th-TH';
+                    if (selectedThaiVoice) {
+                        utterance.voice = selectedThaiVoice;
+                    }
+                    utterance.rate = 0.92;
+                    utterance.pitch = 1.02;
+                    utterance.volume = 1.0;
+                    window.speechSynthesis.speak(utterance);
                 });
-
-                let currentIdx = 0;
-                const speakNext = () => {
-                    if (currentIdx >= speechUtteranceQueue.length) {
-                        clearInterval(speechKeepAliveTimer);
-                        return;
-                    }
-                    const currentUtterance = speechUtteranceQueue[currentIdx];
-                    currentUtterance.onend = () => {
-                        currentIdx++;
-                        speakNext();
-                    };
-                    currentUtterance.onerror = () => {
-                        clearInterval(speechKeepAliveTimer);
-                    };
-                    window.speechSynthesis.speak(currentUtterance);
-                };
-
-                // ป้องกันบั๊กเสียงหยุดเองใน Chrome เมื่อพูดข้อความยาว
-                speechKeepAliveTimer = setInterval(() => {
-                    if (!window.speechSynthesis.speaking) {
-                        clearInterval(speechKeepAliveTimer);
-                    } else {
-                        window.speechSynthesis.pause();
-                        window.speechSynthesis.resume();
-                    }
-                }, 10000);
-
-                speakNext();
-            } catch (e) {
-                console.warn('ข้อผิดพลาดระบบเสียงพูด:', e);
+            } catch (err) {
+                console.error('Speech error:', err);
             }
         }
 
-        // ระบบดนตรีบรรเลงทำนองสดใสขณะแปรงฟัน (Web Audio API)
-        let isBrushingMusicEnabled = true;
-        let musicLoopTimer = null;
-        let musicAudioCtx = null;
-        let musicNoteStep = 0;
-
-        // ทำนองเพลงบรรเลงจังหวะสบายๆ สดใส (ความยาว 32 จังหวะ วนซ้ำนุ่มนวล)
-        const BRUSHING_MELODY = [
-            523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
-            659.25, 783.99, 1046.50, 783.99, 698.46, 659.25, 587.33, 493.88,
-            523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25,
-            587.33, 698.46, 783.99, 659.25, 587.33, 493.88, 523.25, 0
-        ];
+        function toggleBrushingMusic() {
+            isBrushingMusicEnabled = !isBrushingMusicEnabled;
+            const label = document.getElementById('music-toggle-label');
+            if (label) {
+                label.textContent = isBrushingMusicEnabled
+                    ? 'เพลงคลอตอนแปรงฟัน: เปิดอยู่ 🎵'
+                    : 'เพลงคลอตอนแปรงฟัน: ปิดอยู่ 🔇';
+            }
+            if (!isBrushingMusicEnabled) {
+                stopBrushingMusic();
+            } else if (isBrushingRunning) {
+                startBrushingMusic();
+            }
+        }
 
         function startBrushingMusic() {
             if (!isBrushingMusicEnabled) return;
             stopBrushingMusic();
             try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                if (!musicAudioCtx) {
-                    musicAudioCtx = new AudioCtx();
-                }
-                if (musicAudioCtx.state === 'suspended') {
-                    musicAudioCtx.resume();
-                }
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
 
-                musicNoteStep = 0;
-                const playNextMusicNote = () => {
-                    if (!isBrushingRunning || !isBrushingMusicEnabled) return;
-                    const freq = BRUSHING_MELODY[musicNoteStep % BRUSHING_MELODY.length];
-                    musicNoteStep++;
+                const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 783.99];
+                let step = 0;
 
-                    if (freq > 0) {
-                        // ลดเสียงดนตรีลงเบาๆ อัตโนมัติระหว่างที่เสียงพูดกำลังอธิบาย
-                        const isSpeakingNow = ('speechSynthesis' in window) && window.speechSynthesis.speaking;
-                        const targetGain = isSpeakingNow ? 0.025 : 0.09;
+                musicInterval = setInterval(() => {
+                    if (!isBrushingMusicEnabled || !isBrushingRunning) return;
+                    if (window.speechSynthesis && window.speechSynthesis.speaking) return;
 
-                        const now = musicAudioCtx.currentTime;
-                        const osc = musicAudioCtx.createOscillator();
-                        const gain = musicAudioCtx.createGain();
-                        osc.type = 'triangle'; // โทนเสียงคล้ายมาริมบา/กล่องดนตรี ฟังสบายหู
-                        osc.frequency.setValueAtTime(freq, now);
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
 
-                        gain.gain.setValueAtTime(0.001, now);
-                        gain.gain.exponentialRampToValueAtTime(targetGain, now + 0.04);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+                    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
 
-                        osc.connect(gain);
-                        gain.connect(musicAudioCtx.destination);
-                        osc.start(now);
-                        osc.stop(now + 0.45);
-                    }
-                };
-
-                playNextMusicNote();
-                musicLoopTimer = setInterval(playNextMusicNote, 460);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.48);
+                    step++;
+                }, 550);
             } catch (e) {
-                console.warn('ไม่สามารถเล่นเสียงดนตรีได้:', e);
+                console.warn('AudioContext music skipped:', e);
             }
         }
 
         function stopBrushingMusic() {
-            clearInterval(musicLoopTimer);
-            musicLoopTimer = null;
-        }
-
-        function toggleBrushingMusic() {
-            isBrushingMusicEnabled = !isBrushingMusicEnabled;
-            const btn = document.getElementById('btn-toggle-music');
-            const label = document.getElementById('music-toggle-label');
-            if (isBrushingMusicEnabled) {
-                if (label) label.textContent = 'เพลงคลอตอนแปรงฟัน: เปิดอยู่ 🎵';
-                if (btn) {
-                    btn.classList.remove('bg-slate-200', 'border-slate-300', 'text-slate-700');
-                    btn.classList.add('bg-sky-100', 'border-sky-300', 'text-sky-950');
-                }
-                if (isBrushingRunning) startBrushingMusic();
-                showToast('เปิดเสียงเพลงคลอตอนแปรงฟันแล้วค่ะ');
-            } else {
-                if (label) label.textContent = 'เพลงคลอตอนแปรงฟัน: ปิดอยู่ 🔇';
-                if (btn) {
-                    btn.classList.remove('bg-sky-100', 'border-sky-300', 'text-sky-950');
-                    btn.classList.add('bg-slate-200', 'border-slate-300', 'text-slate-700');
-                }
-                stopBrushingMusic();
-                showToast('ปิดเสียงเพลงคลอแล้วค่ะ');
-            }
-        }
-
-        function playChimeSound() {
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 โทนเสียงนุ่มนวล
-                notes.forEach((freq, idx) => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.22);
-                    gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.22);
-                    gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + idx * 0.22 + 0.05);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.22 + 0.65);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(ctx.currentTime + idx * 0.22);
-                    osc.stop(ctx.currentTime + idx * 0.22 + 0.7);
-                });
-            } catch (e) {}
-        }
-
-        // ==========================================
-        // 4. ระบบนาฬิกา คำทักทาย และการตรวจสอบเวลาแจ้งเตือน
-        // ==========================================
-        function updateClockAndGreeting() {
-            const now = new Date();
-            const hours = now.getHours();
-            const minutes = now.getMinutes();
-            const seconds = now.getSeconds();
-
-            const pad = (n) => String(n).padStart(2, '0');
-            const timeStr = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-            const hhmm = `${pad(hours)}:${pad(minutes)}`;
-
-            const timeEl = document.getElementById('current-time');
-            if (timeEl) timeEl.textContent = timeStr;
-
-            // วันที่ภาษาไทย พ.ศ.
-            const thaiDays = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
-            const thaiMonths = [
-                'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-                'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
-            ];
-            const dateStr = `วัน${thaiDays[now.getDay()]}ที่ ${now.getDate()} ${thaiMonths[now.getMonth()]} ${now.getFullYear() + 543}`;
-            const dateEl = document.getElementById('current-date');
-            if (dateEl) dateEl.textContent = dateStr;
-
-            // คำทักทายตามช่วงเวลา
-            let greeting = 'สวัสดีตอนเช้าค่ะ';
-            let greetIcon = '☀️';
-            if (hours >= 12 && hours < 16) {
-                greeting = 'สวัสดีตอนบ่ายค่ะ';
-                greetIcon = '🌤️';
-            } else if (hours >= 16 && hours < 19) {
-                greeting = 'สวัสดีตอนเย็นค่ะ';
-                greetIcon = '🌅';
-            } else if (hours >= 19 || hours < 5) {
-                greeting = 'สวัสดีตอนค่ำค่ะ';
-                greetIcon = '🌙';
-            }
-            const greetTextEl = document.getElementById('greeting-text');
-            const greetIconEl = document.getElementById('greeting-icon');
-            if (greetTextEl) greetTextEl.textContent = greeting;
-            if (greetIconEl) greetIconEl.textContent = greetIcon;
-
-            // ตรวจสอบการแจ้งเตือนเมื่อถึงเวลาที่ตั้งไว้
-            if (hhmm !== lastCheckedMinute) {
-                lastCheckedMinute = hhmm;
-                const dueTask = tasks.find(t => t.time === hhmm && !t.completed && !t.notifiedToday);
-                if (dueTask) {
-                    dueTask.notifiedToday = true;
-                    saveData();
-                    triggerAlarmModal(dueTask);
-                }
+            if (musicInterval) {
+                clearInterval(musicInterval);
+                musicInterval = null;
             }
         }
 
         // ==========================================
-        // 5. การแสดงผลเช็กลิสต์และแถบความคืบหน้า
+        // 4. การสลับแท็บหน้าจอ (Navigation Tabs)
+        // ==========================================
+        function switchTab(tabName) {
+            const views = ['checklist', 'brushing', 'food'];
+            views.forEach(v => {
+                const section = document.getElementById(`view-${v}`);
+                const btn = document.getElementById(`tab-${v}`);
+                if (!section || !btn) return;
+
+                if (v === tabName) {
+                    section.classList.remove('hidden');
+                    btn.classList.remove('text-slate-800', 'hover:bg-amber-200/70');
+                    btn.classList.add('bg-emerald-700', 'text-white', 'shadow-md');
+                } else {
+                    section.classList.add('hidden');
+                    btn.classList.add('text-slate-800', 'hover:bg-amber-200/70');
+                    btn.classList.remove('bg-emerald-700', 'text-white', 'shadow-md');
+                }
+            });
+
+            if (tabName === 'brushing') {
+                renderBrushingSteps();
+                initBrushingVideo();
+            } else if (tabName === 'food') {
+                renderFoodRecommendations('all');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // ==========================================
+        // 5. การแสดงผลรายการเช็กลิสต์และความคืบหน้า
         // ==========================================
         function renderTasks() {
-            const oralContainer = document.getElementById('oral-tasks-list');
-            const foodContainer = document.getElementById('food-tasks-list');
-            if (!oralContainer || !foodContainer) return;
+            const oralList = document.getElementById('oral-tasks-list');
+            const foodList = document.getElementById('food-tasks-list');
+            if (!oralList || !foodList) return;
 
-            oralContainer.innerHTML = '';
-            foodContainer.innerHTML = '';
+            oralList.innerHTML = '';
+            foodList.innerHTML = '';
 
             tasks.forEach(task => {
-                const isDone = task.completed;
+                const isOral = task.category === 'oral';
                 const card = document.createElement('div');
-                card.className = `p-5 rounded-2xl border-2 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
-                    isDone
+                card.className = `rounded-2xl p-5 border-2 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                    task.completed
                         ? 'bg-emerald-50/90 border-emerald-400'
-                        : 'bg-slate-50 border-slate-200 hover:border-amber-400'
+                        : isOral
+                            ? 'bg-sky-50/50 border-sky-200 hover:border-sky-400'
+                            : 'bg-orange-50/50 border-orange-200 hover:border-orange-400'
                 }`;
 
                 card.innerHTML = `
-                    <div class="flex items-start gap-4 cursor-pointer flex-1" onclick="toggleTask('${task.id}')">
-                        <button type="button" aria-label="ทำเครื่องหมายว่าทำแล้ว" class="mt-1 w-11 h-11 rounded-xl border-2 flex items-center justify-center flex-shrink-0 transition ${
-                            isDone
-                                ? 'bg-emerald-600 border-emerald-600 text-white shadow'
-                                : 'bg-white border-slate-400 text-transparent hover:border-emerald-600'
+                    <div class="flex items-start gap-4 flex-1 cursor-pointer" onclick="toggleTask('${task.id}')">
+                        <button type="button" aria-label="ทำเครื่องหมายว่าเสร็จแล้ว" class="mt-1 w-12 h-12 rounded-2xl border-3 flex items-center justify-center flex-shrink-0 transition ${
+                            task.completed
+                                ? 'bg-emerald-600 border-emerald-600 text-white shadow-md'
+                                : 'bg-white border-slate-400 text-transparent hover:border-emerald-500'
                         }">
                             <i data-lucide="check" class="w-8 h-8 stroke-[3]"></i>
                         </button>
                         <div class="flex-1">
                             <div class="flex flex-wrap items-center gap-2 mb-1">
-                                <span class="inline-flex items-center gap-1.5 bg-amber-200 text-slate-900 font-heading font-bold text-xl px-3.5 py-1 rounded-xl">
+                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-xl font-heading font-bold text-xl ${
+                                    isOral ? 'bg-sky-200 text-sky-950' : 'bg-orange-200 text-orange-950'
+                                }">
                                     ⏰ ${task.time} น.
                                 </span>
                                 <span class="text-3xl">${task.icon}</span>
-                                <h3 class="text-2xl font-bold ${isDone ? 'line-through text-emerald-900 opacity-80' : 'text-slate-900'}">
+                                <h3 class="text-2xl font-bold ${task.completed ? 'line-through text-slate-500' : 'text-slate-900'}">
                                     ${task.title}
                                 </h3>
                             </div>
-                            <p class="text-xl ${isDone ? 'text-emerald-800' : 'text-slate-600'}">${task.desc}</p>
+                            <p class="text-xl ${task.completed ? 'text-slate-400' : 'text-slate-700'}">${task.desc}</p>
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-200">
-                        <button type="button" onclick="speakTask('${task.id}')" class="flex-1 sm:flex-none bg-sky-100 hover:bg-sky-200 text-sky-950 font-heading font-bold text-xl px-4 py-3 rounded-xl flex items-center justify-center gap-2 transition">
+                    <div class="flex items-center gap-2.5 self-end sm:self-center">
+                        <button type="button" onclick="speakThai('${task.title.replace(/'/g, "\\'")}. เวลา ${task.time}. ${task.desc.replace(/'/g, "\\'")}')" class="bg-amber-100 hover:bg-amber-200 text-amber-950 font-heading font-bold text-lg px-4 py-3 rounded-xl flex items-center gap-1.5 transition" title="ฟังเสียงอ่าน">
                             <i data-lucide="volume-2" class="w-6 h-6"></i>
                             <span>ฟัง</span>
                         </button>
-                        <button type="button" onclick="openEditModal('${task.id}')" class="flex-1 sm:flex-none bg-white hover:bg-amber-100 border-2 border-slate-300 text-slate-800 font-heading font-bold text-xl px-4 py-3 rounded-xl flex items-center justify-center gap-2 transition">
+                        <button type="button" onclick="openEditModal('${task.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-heading font-bold text-lg px-4 py-3 rounded-xl flex items-center gap-1.5 transition" title="แก้ไขเวลาแจ้งเตือน">
                             <i data-lucide="clock" class="w-6 h-6"></i>
                             <span>แก้เวลา</span>
                         </button>
                     </div>
                 `;
 
-                if (task.category === 'oral') {
-                    oralContainer.appendChild(card);
+                if (isOral) {
+                    oralList.appendChild(card);
                 } else {
-                    foodContainer.appendChild(card);
+                    foodList.appendChild(card);
                 }
             });
 
             updateProgress();
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function toggleTask(taskId) {
@@ -1234,337 +1190,144 @@
             renderTasks();
 
             if (task.completed) {
-                showToast(`เยี่ยมมากค่ะ! "${task.title}" เรียบร้อยแล้ว`);
-                speakThai(`เยี่ยมมากค่ะ ทำรายการ ${task.title} เรียบร้อยแล้ว`);
+                speakThai(`ยอดเยี่ยมมากค่ะ ทำรายการ ${task.title} เรียบร้อยแล้ว`);
+                showToast(`✅ บันทึก "${task.title}" เรียบร้อย!`);
             }
-        }
-
-        function speakTask(taskId) {
-            const task = tasks.find(t => t.id === taskId);
-            if (!task) return;
-            speakThai(`เวลา ${task.time} นาฬิกา ${task.title} ${task.desc}`);
         }
 
         function updateProgress() {
             const total = tasks.length;
-            const doneCount = tasks.filter(t => t.completed).length;
-            const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+            const completedCount = tasks.filter(t => t.completed).length;
+            const percent = total > 0 ? Math.round((completedCount / total) * 100) : 0;
 
             const progressText = document.getElementById('progress-text');
             const progressBar = document.getElementById('progress-bar');
-            const msgEl = document.getElementById('encouragement-msg');
-            const starsEl = document.getElementById('star-icons');
+            const starIcons = document.getElementById('star-icons');
+            const encouragementMsg = document.getElementById('encouragement-msg');
 
-            if (progressText) progressText.textContent = `สำเร็จ ${doneCount} / ${total} รายการ`;
+            if (progressText) progressText.textContent = `สำเร็จ ${completedCount} / ${total} รายการ`;
             if (progressBar) {
                 progressBar.style.width = `${percent}%`;
                 progressBar.textContent = percent >= 15 ? `${percent}%` : '';
             }
 
-            if (starsEl) {
-                starsEl.innerHTML = tasks.map(t => (t.completed ? '⭐' : '☆')).join('');
+            if (starIcons) {
+                starIcons.innerHTML = tasks.map(t => (t.completed ? '⭐' : '☆')).join('');
             }
 
-            if (msgEl) {
-                if (doneCount === 0) {
-                    msgEl.textContent = 'เริ่มต้นวันใหม่ด้วยรอยยิ้มและสุขภาพที่ดีนะคะ';
-                } else if (doneCount < total) {
-                    msgEl.textContent = `ยอดเยี่ยมครับ! ทำสำเร็จไปแล้ว ${doneCount} รายการ สู้ๆ นะคะ`;
+            if (encouragementMsg) {
+                if (completedCount === 0) {
+                    encouragementMsg.textContent = 'เริ่มต้นวันใหม่ด้วยรอยยิ้มและสุขภาพที่ดีนะคะ';
+                } else if (completedCount < total) {
+                    encouragementMsg.textContent = `เก่งมากค่ะ ทำสำเร็จไปแล้ว ${completedCount} อย่าง สู้ต่อไปนะคะ!`;
                 } else {
-                    msgEl.textContent = '🎉 ยินดีด้วยค่ะ! วันนี้คุณดูแลสุขภาพครบทุกรายการแล้ว';
+                    encouragementMsg.textContent = '🎉 ยอดเยี่ยมที่สุด! วันนี้คุณดูแลสุขภาพครบทุกข้อแล้วค่ะ';
                 }
             }
         }
 
         // ==========================================
-        // 6. การสลับแท็บหน้าจอ (Navigation)
+        // 6. นาฬิกาและระบบแจ้งเตือนอัตโนมัติ (Alarm)
         // ==========================================
-        function switchTab(tabName) {
-            const views = ['checklist', 'brushing', 'food'];
-            views.forEach(v => {
-                const viewEl = document.getElementById(`view-${v}`);
-                const btnEl = document.getElementById(`tab-${v}`);
-                if (!viewEl || !btnEl) return;
+        function updateClockAndCheckAlarms() {
+            const now = new Date();
+            const thaiDays = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+            const thaiMonths = [
+                'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+            ];
 
-                if (v === tabName) {
-                    viewEl.classList.remove('hidden');
-                    btnEl.classList.add('bg-emerald-700', 'text-white', 'shadow-md');
-                    btnEl.classList.remove('text-slate-800', 'hover:bg-amber-200/70');
+            const hour = now.getHours();
+            const greetingText = document.getElementById('greeting-text');
+            const greetingIcon = document.getElementById('greeting-icon');
+            if (greetingText && greetingIcon) {
+                if (hour >= 5 && hour < 12) {
+                    greetingText.textContent = 'สวัสดีตอนเช้าค่ะ';
+                    greetingIcon.textContent = '☀️';
+                } else if (hour >= 12 && hour < 17) {
+                    greetingText.textContent = 'สวัสดีตอนบ่ายค่ะ';
+                    greetingIcon.textContent = '🌤️';
+                } else if (hour >= 17 && hour < 20) {
+                    greetingText.textContent = 'สวัสดีตอนเย็นค่ะ';
+                    greetingIcon.textContent = '🌇';
                 } else {
-                    viewEl.classList.add('hidden');
-                    btnEl.classList.remove('bg-emerald-700', 'text-white', 'shadow-md');
-                    btnEl.classList.add('text-slate-800', 'hover:bg-amber-200/70');
+                    greetingText.textContent = 'สวัสดีตอนค่ำค่ะ';
+                    greetingIcon.textContent = '🌙';
                 }
-            });
-            lucide.createIcons();
-        }
-
-        // ==========================================
-        // 7. ตัวจับเวลาแปรงฟัน 2 นาที (120 วินาที)
-        // ==========================================
-        const TOTAL_BRUSH_SECONDS = 120;
-        let brushRemaining = TOTAL_BRUSH_SECONDS;
-        let brushInterval = null;
-        let isBrushingRunning = false;
-
-        function updateTimerDisplay() {
-            const mins = Math.floor(brushRemaining / 60);
-            const secs = brushRemaining % 60;
-            const timerText = document.getElementById('timer-text');
-            const timerRing = document.getElementById('timer-ring');
-            const statusEl = document.getElementById('timer-status');
-            const guideEl = document.getElementById('brushing-guide-text');
-            const emojiEl = document.getElementById('tooth-emoji');
-
-            if (timerText) {
-                timerText.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
             }
 
-            if (timerRing) {
-                const circumference = 283;
-                const offset = circumference - (brushRemaining / TOTAL_BRUSH_SECONDS) * circumference;
-                timerRing.style.strokeDashoffset = offset;
+            const dateEl = document.getElementById('current-date');
+            if (dateEl) {
+                dateEl.textContent = `วัน${thaiDays[now.getDay()]}ที่ ${now.getDate()} ${thaiMonths[now.getMonth()]} ${now.getFullYear() + 543}`;
             }
 
-            if (!isBrushingRunning && brushRemaining === TOTAL_BRUSH_SECONDS) {
-                if (statusEl) statusEl.textContent = 'พร้อมเริ่มแปรงฟัน';
-                if (guideEl) guideEl.textContent = 'กดปุ่ม "เริ่มแปรงฟัน" ด้านล่างได้เลยค่ะ';
-                if (emojiEl) emojiEl.classList.remove('animate-pulse-gentle');
-                return;
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            const timeEl = document.getElementById('current-time');
+            if (timeEl) {
+                timeEl.textContent = `${hh}:${mm}:${ss}`;
             }
 
-            if (brushRemaining > 90) {
-                if (statusEl) statusEl.textContent = 'ช่วงที่ 1 / 4';
-                if (guideEl) guideEl.textContent = 'แปรงฟันบนด้านขวา ทั้งด้านนอกและด้านในเบาๆ ค่ะ';
-            } else if (brushRemaining > 60) {
-                if (statusEl) statusEl.textContent = 'ช่วงที่ 2 / 4';
-                if (guideEl) guideEl.textContent = 'เปลี่ยนมาแปรงฟันบนด้านซ้ายให้ทั่วถึงค่ะ';
-            } else if (brushRemaining > 30) {
-                if (statusEl) statusEl.textContent = 'ช่วงที่ 3 / 4';
-                if (guideEl) guideEl.textContent = 'เปลี่ยนมาแปรงฟันล่างด้านซ้าย ขยับแปรงสั้นๆ เบาๆ ค่ะ';
-            } else if (brushRemaining > 0) {
-                if (statusEl) statusEl.textContent = 'ช่วงที่ 4 / 4';
-                if (guideEl) guideEl.textContent = 'แปรงฟันล่างด้านขวา และแปรงลิ้นเบาๆ ก่อนบ้วนปากค่ะ';
-            } else {
-                if (statusEl) statusEl.textContent = 'เสร็จสมบูรณ์!';
-                if (guideEl) guideEl.textContent = '🎉 เก่งมากค่ะ! แปรงฟันครบ 2 นาทีแล้ว บ้วนปากให้สะอาดนะคะ';
-            }
-        }
-
-        function toggleBrushingTimer() {
-            const btn = document.getElementById('btn-start-timer');
-            const emojiEl = document.getElementById('tooth-emoji');
-
-            if (isBrushingRunning) {
-                clearInterval(brushInterval);
-                isBrushingRunning = false;
-                stopBrushingMusic();
-                if (emojiEl) emojiEl.classList.remove('animate-pulse-gentle');
-                if (btn) {
-                    btn.innerHTML = '<i data-lucide="play" class="w-8 h-8 fill-current"></i><span>แปรงต่อ</span>';
-                    lucide.createIcons();
+            const currentHM = `${hh}:${mm}`;
+            if (currentHM !== lastCheckedMinute) {
+                lastCheckedMinute = currentHM;
+                const dueTask = tasks.find(t => t.time === currentHM && !t.completed && !t.notifiedToday);
+                if (dueTask) {
+                    dueTask.notifiedToday = true;
+                    saveData();
+                    triggerAlarmModal(dueTask);
                 }
-                return;
             }
-
-            if (brushRemaining <= 0) {
-                brushRemaining = TOTAL_BRUSH_SECONDS;
-            }
-
-            isBrushingRunning = true;
-            startBrushingMusic();
-            if (emojiEl) emojiEl.classList.add('animate-pulse-gentle');
-            if (btn) {
-                btn.innerHTML = '<i data-lucide="pause" class="w-8 h-8 fill-current"></i><span>หยุดชั่วคราว</span>';
-                lucide.createIcons();
-            }
-
-            if (brushRemaining === TOTAL_BRUSH_SECONDS) {
-                speakThai('เริ่มจับเวลาแปรงฟัน 2 นาทีค่ะ เริ่มจากแปรงฟันบนด้านขวาก่อนนะคะ');
-            }
-
-            updateTimerDisplay();
-
-            brushInterval = setInterval(() => {
-                brushRemaining--;
-                updateTimerDisplay();
-
-                if (brushRemaining === 90) {
-                    speakThai('ครบ 30 วินาทีแล้ว เปลี่ยนมาแปรงฟันบนด้านซ้ายค่ะ');
-                } else if (brushRemaining === 60) {
-                    speakThai('ผ่านไป 1 นาทีแล้ว เปลี่ยนมาแปรงฟันล่างด้านซ้ายค่ะ');
-                } else if (brushRemaining === 30) {
-                    speakThai('อีก 30 วินาทีสุดท้าย เปลี่ยนมาแปรงฟันล่างด้านขวาและแปรงลิ้นเบาๆ ค่ะ');
-                } else if (brushRemaining <= 0) {
-                    clearInterval(brushInterval);
-                    isBrushingRunning = false;
-                    stopBrushingMusic();
-                    if (emojiEl) emojiEl.classList.remove('animate-pulse-gentle');
-                    if (btn) {
-                        btn.innerHTML = '<i data-lucide="play" class="w-8 h-8 fill-current"></i><span>เริ่มแปรงฟัน</span>';
-                        lucide.createIcons();
-                    }
-                    playChimeSound();
-                    speakThai('ครบ 2 นาทีแล้วค่ะ เก่งมากค่ะ อย่าลืมบ้วนปากให้สะอาดนะค่ะ');
-                }
-            }, 1000);
         }
 
-        function resetBrushingTimer() {
-            clearInterval(brushInterval);
-            isBrushingRunning = false;
-            stopBrushingMusic();
-            brushRemaining = TOTAL_BRUSH_SECONDS;
-            const btn = document.getElementById('btn-start-timer');
-            if (btn) {
-                btn.innerHTML = '<i data-lucide="play" class="w-8 h-8 fill-current"></i><span>เริ่มแปรงฟัน</span>';
-                lucide.createIcons();
-            }
-            updateTimerDisplay();
-        }
-
-        function renderBrushingSteps() {
-            const container = document.getElementById('brushing-steps-list');
-            if (!container) return;
-
-            container.innerHTML = BRUSHING_STEPS.map(item => `
-                <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="flex items-start gap-4">
-                        <div class="w-12 h-12 rounded-2xl bg-sky-700 text-white font-heading font-bold text-2xl flex items-center justify-center flex-shrink-0 shadow">
-                            ${item.step}
-                        </div>
-                        <div>
-                            <h4 class="text-2xl font-bold text-slate-900 mb-1">${item.icon} ${item.title}</h4>
-                            <p class="text-xl text-slate-700">${item.desc}</p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="speakBrushingStep(${item.step})" class="bg-white hover:bg-sky-100 border-2 border-sky-300 text-sky-950 font-heading font-bold text-xl px-4 py-3 rounded-xl flex items-center justify-center gap-2 flex-shrink-0 transition">
-                        <i data-lucide="volume-2" class="w-6 h-6"></i>
-                        <span>ฟังขั้นตอนนี้</span>
-                    </button>
-                </div>
-            `).join('');
-
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function speakBrushingStep(stepNum) {
-            const item = BRUSHING_STEPS.find(s => s.step === stepNum);
-            if (!item) return;
-            speakThai(`ขั้นตอนที่ ${item.step} ${item.title} ${item.desc}`);
-        }
-
-        function speakAllBrushingSteps() {
-            const fullText = 'วิธีแปรงฟันที่ถูกวิธี 5 ขั้นตอนสำหรับวัยเก๋า ' +
-                BRUSHING_STEPS.map(s => `ขั้นตอนที่ ${s.step} ${s.title} ${s.desc}`).join(' ');
-            speakThai(fullText);
-        }
-
-        function speakOralHealthTips() {
-            speakThai('เกร็ดความรู้ดูแลสุขภาพช่องปากวัยเก๋า ข้อ 1 เลือกแปรงสีฟันขนนุ่มพิเศษ และยาสีฟันผสมฟลูออไรด์ ข้อ 2 ใช้สูตร 2 2 2 คือ แปรงฟันวันละ 2 ครั้ง นานครั้งละ 2 นาที และงดทานอาหารหลังแปรงฟัน 2 ชั่วโมง ข้อ 3 หากใส่ฟันปลอม ควรถอดล้างหลังอาหารทุกมื้อ และถอดแช่น้ำสะอาดก่อนนอน ข้อ 4 จิบน้ำเปล่าบ่อยๆ ระหว่างวันเพื่อลดอาการปากแห้งค่ะ');
-        }
-
-        // ==========================================
-        // 8. หน้าเมนูแนะนำอาหารเพื่อสุขภาพ
-        // ==========================================
-        function renderFoodRecommendations(filterMeal) {
-            const grid = document.getElementById('food-recommendations-grid');
-            if (!grid) return;
-
-            const filtered = filterMeal === 'all'
-                ? FOOD_RECOMMENDATIONS
-                : FOOD_RECOMMENDATIONS.filter(item => item.meal === filterMeal);
-
-            grid.innerHTML = filtered.map(item => `
-                <article class="bg-white border-2 border-orange-200 rounded-3xl p-6 shadow-md flex flex-col justify-between gap-4">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="bg-orange-100 text-orange-900 font-bold text-lg px-4 py-1 rounded-full">
-                                ${item.mealLabel}
-                            </span>
-                            <span class="text-5xl">${item.emoji}</span>
-                        </div>
-                        <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">${item.title}</h3>
-                        <div class="space-y-2 text-xl">
-                            <p class="text-slate-700"><strong class="text-slate-900">ส่วนประกอบ:</strong> ${item.ingredients}</p>
-                            <p class="text-emerald-900 bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
-                                <strong>ประโยชน์:</strong> ${item.benefits}
-                            </p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="speakFoodItem('${item.id}')" class="w-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-heading font-bold text-xl py-4 px-5 rounded-2xl shadow flex items-center justify-center gap-2 transition">
-                        <i data-lucide="volume-2" class="w-7 h-7"></i>
-                        <span>ฟังเสียงอ่านเมนูนี้</span>
-                    </button>
-                </article>
-            `).join('');
-
-            lucide.createIcons();
-        }
-
-        function filterFood(meal) {
-            document.querySelectorAll('.food-filter-btn').forEach(btn => {
-                btn.classList.remove('bg-orange-600', 'text-white', 'shadow');
-                btn.classList.add('bg-white', 'text-slate-800', 'border-2', 'border-orange-200');
-            });
-            const activeBtn = document.getElementById(`filter-${meal}`);
-            if (activeBtn) {
-                activeBtn.classList.add('bg-orange-600', 'text-white', 'shadow');
-                activeBtn.classList.remove('bg-white', 'text-slate-800', 'border-2', 'border-orange-200');
-            }
-            renderFoodRecommendations(meal);
-        }
-
-        function speakFoodItem(foodId) {
-            const item = FOOD_RECOMMENDATIONS.find(f => f.id === foodId);
-            if (!item) return;
-            speakThai(`เมนูแนะนำ ${item.title} ส่วนประกอบคือ ${item.ingredients} ประโยชน์คือ ${item.benefits}`);
-        }
-
-        // ==========================================
-        // 9. หน้าต่างแจ้งเตือน ปรับเวลา และรีเซ็ตวันใหม่
-        // ==========================================
         function triggerAlarmModal(task) {
-            if (!task) {
-                task = (Array.isArray(tasks) && tasks[0]) || DEFAULT_TASKS[0];
-            }
             if (!task) return;
-
             currentAlarmTaskId = task.id;
-            document.getElementById('alarm-icon').textContent = task.icon;
-            document.getElementById('alarm-category-badge').textContent =
-                task.category === 'oral' ? '🦷 ได้เวลาดูแลช่องปากแล้วค่ะ' : '🍲 ได้เวลารับประทานอาหารแล้วค่ะ';
-            document.getElementById('alarm-title').textContent = `${task.title} (${task.time} น.)`;
-            document.getElementById('alarm-desc').textContent = task.desc;
-            document.getElementById('alarm-modal').classList.remove('hidden');
+            const modal = document.getElementById('alarm-modal');
+            const iconEl = document.getElementById('alarm-icon');
+            const badgeEl = document.getElementById('alarm-category-badge');
+            const titleEl = document.getElementById('alarm-title');
+            const descEl = document.getElementById('alarm-desc');
 
-            playChimeSound();
-            speakThai(`ถึงเวลา ${task.time} นาฬิกาแล้วค่ะ ${task.title} ${task.desc}`);
-            if (window.lucide) lucide.createIcons();
+            if (iconEl) iconEl.textContent = task.icon || '⏰';
+            if (badgeEl) {
+                badgeEl.textContent = task.category === 'oral'
+                    ? '🦷 ได้เวลาดูแลสุขภาพช่องปากแล้วค่ะ'
+                    : '🍲 ได้เวลารับประทานอาหารที่มีประโยชน์แล้วค่ะ';
+            }
+            if (titleEl) titleEl.textContent = task.title;
+            if (descEl) descEl.textContent = task.desc;
+
+            if (modal) modal.classList.remove('hidden');
+            speakThai(`ได้เวลา ${task.title} แล้วค่ะ. ${task.desc}`, true);
         }
 
-        function acknowledgeAlarm(markCompleted) {
-            document.getElementById('alarm-modal').classList.add('hidden');
-            if (markCompleted && currentAlarmTaskId) {
+        function testNotification() {
+            const sampleTask = tasks.find(t => !t.completed) || tasks[0] || DEFAULT_TASKS[0];
+            triggerAlarmModal(sampleTask);
+        }
+
+        function acknowledgeAlarm(markDone) {
+            const modal = document.getElementById('alarm-modal');
+            if (modal) modal.classList.add('hidden');
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+            if (markDone && currentAlarmTaskId) {
                 const task = tasks.find(t => t.id === currentAlarmTaskId);
                 if (task && !task.completed) {
                     task.completed = true;
                     saveData();
                     renderTasks();
-                    showToast(`บันทึก "${task.title}" เรียบร้อยแล้วค่ะ`);
+                    showToast(`✅ บันทึก "${task.title}" เรียบร้อย!`);
                 }
             }
             currentAlarmTaskId = null;
         }
 
-        function testNotification() {
-            if (!Array.isArray(tasks) || tasks.length === 0) {
-                loadData();
-            }
-            const nextTask = tasks.find(t => !t.completed) || tasks[0] || DEFAULT_TASKS[0];
-            triggerAlarmModal(nextTask);
-        }
-
+        // ==========================================
+        // 7. แก้ไขเวลาแจ้งเตือน และรีเซ็ตข้อมูลวันใหม่
+        // ==========================================
         function openEditModal(taskId) {
             const task = tasks.find(t => t.id === taskId);
             if (!task) return;
@@ -1581,15 +1344,15 @@
 
         function saveEditedTime() {
             const newTime = document.getElementById('edit-time-input').value;
-            if (!newTime || !editingTaskId) return;
-
-            const task = tasks.find(t => t.id === editingTaskId);
-            if (task) {
-                task.time = newTime;
-                task.notifiedToday = false;
-                saveData();
-                renderTasks();
-                showToast(`ตั้งเวลา "${task.title}" เป็น ${newTime} น. เรียบร้อยค่ะ`);
+            if (newTime && editingTaskId) {
+                const task = tasks.find(t => t.id === editingTaskId);
+                if (task) {
+                    task.time = newTime;
+                    task.notifiedToday = false;
+                    saveData();
+                    renderTasks();
+                    showToast(`⏰ ตั้งเวลา "${task.title}" เป็น ${newTime} น. แล้วค่ะ`);
+                }
             }
             closeEditModal();
         }
@@ -1603,169 +1366,291 @@
         }
 
         function executeResetDay() {
-            tasks.forEach(t => {
-                t.completed = false;
-                t.notifiedToday = false;
-            });
+            tasks = tasks.map(t => ({ ...t, completed: false, notifiedToday: false }));
             saveData();
             renderTasks();
             closeResetModal();
-            showToast('รีเซ็ตเช็กลิสต์สำหรับวันใหม่เรียบร้อยค่ะ');
-        }
-
-        // แสดงข้อความแจ้งเตือนสั้นๆ (Toast)
-        let toastTimeout = null;
-        function showToast(message) {
-            const toast = document.getElementById('toast-box');
-            if (!toast) return;
-            toast.textContent = message;
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 3500);
+            showToast('🔄 เริ่มต้นเช็กลิสต์วันใหม่เรียบร้อยค่ะ');
         }
 
         // ==========================================
-        // 10. ระบบ PWA, ไอคอนแอป และไฟล์สำหรับ GitHub Pages
+        // 8. ตัวจับเวลาแปรงฟัน 2 นาที (120 วินาที)
         // ==========================================
-        let deferredInstallPrompt = null;
-        const generatedIcons = {};
+        let brushingSecondsLeft = 120;
+        let brushingTimerInterval = null;
+        let isBrushingRunning = false;
 
-        function generateAppIconDataUrl(size) {
-            if (generatedIcons[size]) return generatedIcons[size];
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
+        function updateBrushingUI() {
+            const mins = String(Math.floor(brushingSecondsLeft / 60)).padStart(2, '0');
+            const secs = String(brushingSecondsLeft % 60).padStart(2, '0');
+            const timerText = document.getElementById('timer-text');
+            const timerRing = document.getElementById('timer-ring');
+            const guideText = document.getElementById('brushing-guide-text');
+            const statusText = document.getElementById('timer-status');
 
-            // พื้นหลังสีเขียวมรกตมุมโค้งมน
-            const radius = size * 0.22;
-            const grad = ctx.createLinearGradient(0, 0, size, size);
-            grad.addColorStop(0, '#065F46');
-            grad.addColorStop(1, '#0F766E');
-            ctx.fillStyle = grad;
+            if (timerText) timerText.textContent = `${mins}:${secs}`;
+            if (timerRing) {
+                const progress = (120 - brushingSecondsLeft) / 120;
+                timerRing.style.strokeDashoffset = `${283 * progress}`;
+            }
 
-            ctx.beginPath();
-            ctx.moveTo(radius, 0);
-            ctx.lineTo(size - radius, 0);
-            ctx.quadraticCurveTo(size, 0, size, radius);
-            ctx.lineTo(size, size - radius);
-            ctx.quadraticCurveTo(size, size, size - radius, size);
-            ctx.lineTo(radius, size);
-            ctx.quadraticCurveTo(0, size, 0, size - radius);
-            ctx.lineTo(0, radius);
-            ctx.quadraticCurveTo(0, 0, radius, 0);
-            ctx.closePath();
-            ctx.fill();
+            if (!isBrushingRunning && brushingSecondsLeft === 120) {
+                if (statusText) statusText.textContent = 'พร้อมเริ่มแปรงฟัน';
+                if (guideText) guideText.textContent = 'กดปุ่ม "เริ่มแปรงฟัน" ด้านล่างได้เลยค่ะ';
+                return;
+            }
 
-            // วงกลมสีครีมอ่อนตรงกลาง
-            ctx.fillStyle = '#FDFBF7';
-            ctx.beginPath();
-            ctx.arc(size / 2, size * 0.42, size * 0.30, 0, Math.PI * 2);
-            ctx.fill();
-
-            // อีโมจิรูปฟันและชามอาหาร
-            ctx.font = `${Math.round(size * 0.28)}px sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('🦷', size * 0.39, size * 0.43);
-            ctx.fillText('🍲', size * 0.61, size * 0.44);
-
-            // ข้อความชื่อแอปด้านล่าง
-            ctx.fillStyle = '#FDE68A';
-            ctx.font = `bold ${Math.round(size * 0.125)}px Prompt, Sarabun, sans-serif`;
-            ctx.fillText('ดูแลวัยเก๋า', size / 2, size * 0.83);
-
-            const dataUrl = canvas.toDataURL('image/png');
-            generatedIcons[size] = dataUrl;
-            return dataUrl;
-        }
-
-        function getManifestObject(icon192, icon512) {
-            return {
-                name: 'ดูแลสุขภาพวัยเก๋า - แจ้งเตือนแปรงฟันและอาหาร',
-                short_name: 'ดูแลวัยเก๋า',
-                description: 'แอปแจ้งเตือนการแปรงฟันและการรับประทานอาหารที่มีประโยชน์สำหรับผู้สูงอายุ',
-                start_url: './index.html',
-                display: 'standalone',
-                background_color: '#FDFBF7',
-                theme_color: '#065F46',
-                lang: 'th',
-                icons: [
-                    { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-                    { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                ]
-            };
-        }
-
-        function getServiceWorkerCode() {
-            return `const CACHE_NAME = 'elderly-care-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
-});
-
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
-});`;
-        }
-
-        function setupPwaSupport() {
-            try {
-                const icon192 = generateAppIconDataUrl(192);
-                const icon512 = generateAppIconDataUrl(512);
-
-                const appleIcon = document.getElementById('apple-touch-icon');
-                const favIcon = document.getElementById('favicon-icon');
-                const badgeImg = document.getElementById('pwa-preview-badge');
-                const modalImg = document.getElementById('pwa-modal-icon');
-                const directIconImg = document.getElementById('pwa-direct-icon-img');
-
-                if (appleIcon) appleIcon.href = icon192;
-                if (favIcon) favIcon.href = icon192;
-                if (badgeImg) badgeImg.src = icon192;
-                if (modalImg) modalImg.src = icon192;
-                if (directIconImg) directIconImg.src = icon512;
-
-                // สร้าง Manifest แบบไดนามิกสำหรับการใช้งานไฟล์เดี่ยวหรือพรีวิว
-                const manifestObj = getManifestObject(icon192, icon512);
-                const manifestBlob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(manifestBlob);
-                const manifestLink = document.getElementById('dynamic-manifest');
-                if (manifestLink && window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
-                    manifestLink.href = manifestUrl;
-                }
-
-                // เตรียมตัวอย่างโค้ดในหน้าต่าง PWA Modal
-                const manifestPreview = document.getElementById('code-manifest-preview');
-                const swPreview = document.getElementById('code-sw-preview');
-                if (manifestPreview) {
-                    manifestPreview.textContent = JSON.stringify(getManifestObject('./icon-192.png', './icon-512.png'), null, 2);
-                }
-                if (swPreview) {
-                    swPreview.textContent = getServiceWorkerCode();
-                }
-
-                // ลงทะเบียน Service Worker เมื่อรันบน HTTPS / Localhost
-                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-                    navigator.serviceWorker.register('./sw.js').catch(() => {});
-                }
-            } catch (e) {
-                console.warn('PWA setup warning:', e);
+            if (brushingSecondsLeft > 90) {
+                if (statusText) statusText.textContent = 'ช่วงที่ 1 / 4 (ฟันบนด้านนอก)';
+                if (guideText) guideText.textContent = '1️⃣ แปรงฟันบนด้านนอก ขยับเบาๆ แล้วปัดลงค่ะ';
+            } else if (brushingSecondsLeft > 60) {
+                if (statusText) statusText.textContent = 'ช่วงที่ 2 / 4 (ฟันบนด้านใน)';
+                if (guideText) guideText.textContent = '2️⃣ เปลี่ยนมาแปรงฟันบนด้านในและด้านบดเคี้ยวค่ะ';
+            } else if (brushingSecondsLeft > 30) {
+                if (statusText) statusText.textContent = 'ช่วงที่ 3 / 4 (ฟันล่างด้านนอก)';
+                if (guideText) guideText.textContent = '3️⃣ เปลี่ยนมาแปรงฟันล่างด้านนอก ขยับเบาๆ แล้วปัดขึ้นค่ะ';
+            } else if (brushingSecondsLeft > 0) {
+                if (statusText) statusText.textContent = 'ช่วงที่ 4 / 4 (ฟันล่างด้านในและลิ้น)';
+                if (guideText) guideText.textContent = '4️⃣ แปรงฟันล่างด้านใน ด้านบดเคี้ยว และแปรงลิ้นเบาๆ ค่ะ';
             }
         }
 
+        function toggleBrushingTimer() {
+            const btn = document.getElementById('btn-start-timer');
+            const displayBox = document.getElementById('timer-display-box');
+
+            if (isBrushingRunning) {
+                isBrushingRunning = false;
+                clearInterval(brushingTimerInterval);
+                stopBrushingMusic();
+                if (btn) {
+                    btn.innerHTML = `<i data-lucide="play" class="w-8 h-8 fill-current"></i><span>ทำต่อ</span>`;
+                }
+                if (displayBox) displayBox.classList.remove('animate-pulse-gentle');
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            if (brushingSecondsLeft <= 0) {
+                brushingSecondsLeft = 120;
+            }
+
+            isBrushingRunning = true;
+            if (btn) {
+                btn.innerHTML = `<i data-lucide="pause" class="w-8 h-8 fill-current"></i><span>หยุดชั่วคราว</span>`;
+            }
+            if (displayBox) displayBox.classList.add('animate-pulse-gentle');
+            if (window.lucide) lucide.createIcons();
+
+            if (brushingSecondsLeft === 120) {
+                speakThai('เริ่มจับเวลาแปรงฟัน 2 นาทีค่ะ เริ่มจากฟันบนด้านนอกนะคะ');
+            }
+            startBrushingMusic();
+
+            brushingTimerInterval = setInterval(() => {
+                brushingSecondsLeft--;
+                updateBrushingUI();
+
+                if (brushingSecondsLeft === 90) {
+                    speakThai('ครบ 30 วินาทีแล้วค่ะ เปลี่ยนมาแปรงฟันบนด้านในนะคะ');
+                } else if (brushingSecondsLeft === 60) {
+                    speakThai('ผ่านไป 1 นาทีแล้วค่ะ เปลี่ยนมาแปรงฟันล่างด้านนอกนะคะ');
+                } else if (brushingSecondsLeft === 30) {
+                    speakThai('เหลืออีก 30 วินาทีค่ะ แปรงฟันล่างด้านในและแปรงลิ้นเบาๆ นะคะ');
+                } else if (brushingSecondsLeft <= 0) {
+                    clearInterval(brushingTimerInterval);
+                    isBrushingRunning = false;
+                    stopBrushingMusic();
+                    if (displayBox) displayBox.classList.remove('animate-pulse-gentle');
+                    if (btn) {
+                        btn.innerHTML = `<i data-lucide="play" class="w-8 h-8 fill-current"></i><span>เริ่มแปรงฟัน</span>`;
+                    }
+                    document.getElementById('timer-status').textContent = 'เสร็จสมบูรณ์! 🎉';
+                    document.getElementById('brushing-guide-text').textContent = '🎉 แปรงฟันครบ 2 นาทีแล้วค่ะ บ้วนปากให้สะอาดได้เลยนะคะ';
+                    speakThai('ครบ 2 นาทีแล้วค่ะ ยอดเยี่ยมมากค่ะ บ้วนปากให้สะอาดได้เลยนะคะ');
+                    if (window.lucide) lucide.createIcons();
+                }
+            }, 1000);
+        }
+
+        function resetBrushingTimer() {
+            clearInterval(brushingTimerInterval);
+            isBrushingRunning = false;
+            brushingSecondsLeft = 120;
+            stopBrushingMusic();
+            const btn = document.getElementById('btn-start-timer');
+            const displayBox = document.getElementById('timer-display-box');
+            if (btn) {
+                btn.innerHTML = `<i data-lucide="play" class="w-8 h-8 fill-current"></i><span>เริ่มแปรงฟัน</span>`;
+            }
+            if (displayBox) displayBox.classList.remove('animate-pulse-gentle');
+            updateBrushingUI();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // ==========================================
+        // 9. วิดีโอสาธิตและ 5 ขั้นตอนการแปรงฟันที่ถูกวิธี
+        // ==========================================
+        function parseYouTubeEmbedUrl(url) {
+            if (!url) return null;
+            const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+            const match = url.match(regExp);
+            return match ? `https://www.youtube.com/embed/${match[1]}?rel=0` : null;
+        }
+
+        function initBrushingVideo() {
+            const savedUrl = localStorage.getItem(VIDEO_URL_KEY) || '';
+            const input = document.getElementById('brushing-video-url-input');
+            if (input) input.value = savedUrl;
+            applyBrushingVideo(savedUrl);
+        }
+
+        function applyBrushingVideo(url) {
+            const ytFrame = document.getElementById('brushing-youtube-frame');
+            const localVideo = document.getElementById('brushing-local-video');
+            const placeholder = document.getElementById('brushing-video-placeholder');
+            if (!ytFrame || !localVideo || !placeholder) return;
+
+            const trimmed = (url || '').trim();
+            const ytEmbed = parseYouTubeEmbedUrl(trimmed);
+
+            if (ytEmbed) {
+                ytFrame.src = ytEmbed;
+                ytFrame.classList.remove('hidden');
+                localVideo.classList.add('hidden');
+                placeholder.classList.add('hidden');
+            } else if (trimmed.endsWith('.mp4') || trimmed.endsWith('.webm') || trimmed.startsWith('http')) {
+                ytFrame.src = '';
+                ytFrame.classList.add('hidden');
+                localVideo.src = trimmed;
+                localVideo.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            } else {
+                ytFrame.src = '';
+                ytFrame.classList.add('hidden');
+                localVideo.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+            }
+        }
+
+        function toggleVideoUrlEditor() {
+            const editor = document.getElementById('video-url-editor');
+            if (editor) editor.classList.toggle('hidden');
+        }
+
+        function saveBrushingVideoUrl() {
+            const input = document.getElementById('brushing-video-url-input');
+            if (!input) return;
+            const url = input.value.trim();
+            localStorage.setItem(VIDEO_URL_KEY, url);
+            applyBrushingVideo(url);
+            toggleVideoUrlEditor();
+            showToast('🎬 อัปเดตวิดีโอสาธิตเรียบร้อยค่ะ');
+        }
+
+        function resetBrushingVideoUrl() {
+            localStorage.removeItem(VIDEO_URL_KEY);
+            const input = document.getElementById('brushing-video-url-input');
+            if (input) input.value = '';
+            applyBrushingVideo('');
+            showToast('รีเซ็ตลิงก์วิดีโอแล้วค่ะ');
+        }
+
+        function renderBrushingSteps() {
+            const container = document.getElementById('brushing-steps-list');
+            if (!container) return;
+
+            container.innerHTML = BRUSHING_STEPS.map(item => `
+                <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-700 text-white font-heading font-bold text-2xl flex items-center justify-center flex-shrink-0 shadow">
+                            ${item.step}
+                        </div>
+                        <div>
+                            <h4 class="text-2xl font-bold text-sky-950 mb-1">${item.icon} ${item.title}</h4>
+                            <p class="text-xl text-slate-700">${item.desc}</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="speakThai('ขั้นตอนที่ ${item.step}. ${item.title}. ${item.desc}')" class="self-end sm:self-center bg-white hover:bg-sky-100 border-2 border-sky-300 text-sky-900 font-heading font-bold text-lg px-4 py-3 rounded-xl flex items-center gap-2 flex-shrink-0 transition">
+                        <i data-lucide="volume-2" class="w-6 h-6"></i>
+                        <span>ฟังขั้นตอนนี้</span>
+                    </button>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function speakAllBrushingSteps() {
+            const fullText = BRUSHING_STEPS.map(s => `ขั้นตอนที่ ${s.step} ${s.title}. ${s.desc}`).join(' ');
+            speakThai(`วิธีแปรงฟันที่ถูกวิธี 5 ขั้นตอนค่ะ. ${fullText}`);
+        }
+
+        function speakOralHealthTips() {
+            speakThai('เกร็ดความรู้ดูแลสุขภาพช่องปากวัยเก๋าค่ะ. 1 ใช้แปรงสีฟันขนนุ่มพิเศษและยาสีฟันผสมฟลูออไรด์. 2 สูตร 2 2 2 แปรงฟันวันละ 2 ครั้ง ครั้งละ 2 นาที และงดอาหารหลังแปรงฟัน 2 ชั่วโมง. 3 หากใส่ฟันปลอม ควรถอดล้างหลังอาหารและแช่น้ำสะอาดก่อนนอน. 4 จิบน้ำเปล่าบ่อยๆ เพื่อลดอาการปากแห้งค่ะ');
+        }
+
+        // ==========================================
+        // 10. เมนูอาหารแนะนำสำหรับผู้สูงอายุ
+        // ==========================================
+        function filterFood(mealType) {
+            document.querySelectorAll('.food-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-orange-600', 'text-white', 'shadow');
+                btn.classList.add('bg-white', 'text-slate-800', 'border-2', 'border-orange-200');
+            });
+            const activeBtn = document.getElementById(`filter-${mealType}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-slate-800', 'border-2', 'border-orange-200');
+                activeBtn.classList.add('bg-orange-600', 'text-white', 'shadow');
+            }
+            renderFoodRecommendations(mealType);
+        }
+
+        function renderFoodRecommendations(mealType) {
+            const grid = document.getElementById('food-recommendations-grid');
+            if (!grid) return;
+
+            const filtered = mealType === 'all'
+                ? FOOD_RECOMMENDATIONS
+                : FOOD_RECOMMENDATIONS.filter(f => f.meal === mealType);
+
+            grid.innerHTML = filtered.map(food => `
+                <div class="bg-white border-2 border-orange-200 rounded-3xl p-6 shadow-md flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="bg-orange-100 text-orange-900 font-bold text-lg px-4 py-1 rounded-full">${food.mealLabel}</span>
+                            <span class="text-5xl">${food.emoji}</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-3">${food.title}</h3>
+                        <p class="text-xl text-slate-700 mb-2"><strong class="text-orange-900">ส่วนประกอบ:</strong> ${food.ingredients}</p>
+                        <p class="text-xl text-emerald-900 bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+                            <strong>ประโยชน์:</strong> ${food.benefits}
+                        </p>
+                    </div>
+                    <button type="button" onclick="speakThai('เมนู ${food.title}. ส่วนประกอบคือ ${food.ingredients}. ประโยชน์คือ ${food.benefits}')" class="w-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-heading font-bold text-xl py-3.5 px-5 rounded-2xl shadow flex items-center justify-center gap-2 transition">
+                        <i data-lucide="volume-2" class="w-7 h-7"></i>
+                        <span>ฟังเสียงอ่านเมนูนี้</span>
+                    </button>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // ==========================================
+        // 11. กล่องข้อความแจ้งเตือนสั้น (Toast) และ PWA
+        // ==========================================
+        let toastTimeout = null;
+        function showToast(message) {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            box.textContent = message;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3500);
+        }
+
+        let deferredInstallPrompt = null;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
@@ -1776,83 +1661,143 @@ self.addEventListener('fetch', (event) => {
             }
         });
 
-        async function triggerInstallPrompt() {
-            if (!deferredInstallPrompt) {
+        function triggerInstallPrompt() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt = null;
+            } else {
                 openPwaModal();
-                return;
             }
-            deferredInstallPrompt.prompt();
-            const { outcome } = await deferredInstallPrompt.userChoice;
-            if (outcome === 'accepted') {
-                showToast('กำลังติดตั้งแอป "ดูแลวัยเก๋า" ลงในหน้าจอหลักค่ะ');
+        }
+
+        function generateAppIconDataUrl(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#065F46';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, size * 0.22);
+            ctx.fill();
+
+            ctx.strokeStyle = '#FCD34D';
+            ctx.lineWidth = size * 0.03;
+            ctx.beginPath();
+            ctx.roundRect(size * 0.06, size * 0.06, size * 0.88, size * 0.88, size * 0.18);
+            ctx.stroke();
+
+            ctx.font = `${Math.floor(size * 0.42)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🦷', size * 0.5, size * 0.42);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `bold ${Math.floor(size * 0.13)}px Prompt, sans-serif`;
+            ctx.fillText('ดูแลวัยเก๋า', size * 0.5, size * 0.78);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        const MANIFEST_CONTENT = JSON.stringify({
+            name: 'ดูแลสุขภาพวัยเก๋า - แจ้งเตือนแปรงฟันและอาหาร',
+            short_name: 'ดูแลวัยเก๋า',
+            start_url: './index.html',
+            display: 'standalone',
+            background_color: '#FDFBF7',
+            theme_color: '#065F46',
+            icons: [
+                { src: './icon-192.png', sizes: '192x192', type: 'image/png' },
+                { src: './icon-512.png', sizes: '512x512', type: 'image/png' }
+            ]
+        }, null, 2);
+
+        const SW_CONTENT = `const CACHE_NAME = 'elderly-care-v1';
+const ASSETS = ['./', './index.html', './manifest.json'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
+});`;
+
+        function initPwaAssets() {
+            try {
+                const icon192 = generateAppIconDataUrl(192);
+                const icon512 = generateAppIconDataUrl(512);
+
+                const appleIcon = document.getElementById('apple-touch-icon');
+                const favIcon = document.getElementById('favicon-icon');
+                const badgeImg = document.getElementById('pwa-preview-badge');
+                const modalImg = document.getElementById('pwa-modal-icon');
+                const directImg = document.getElementById('pwa-direct-icon-img');
+
+                if (appleIcon) appleIcon.href = icon192;
+                if (favIcon) favIcon.href = icon192;
+                if (badgeImg) badgeImg.src = icon192;
+                if (modalImg) modalImg.src = icon192;
+                if (directImg) directImg.src = icon512;
+
+                const manifestPre = document.getElementById('code-manifest-preview');
+                const swPre = document.getElementById('code-sw-preview');
+                if (manifestPre) manifestPre.textContent = MANIFEST_CONTENT;
+                if (swPre) swPre.textContent = SW_CONTENT;
+            } catch (e) {
+                console.warn('PWA icon init skipped:', e);
             }
-            deferredInstallPrompt = null;
         }
 
         function openPwaModal() {
-            const modal = document.getElementById('pwa-modal');
-            if (modal) modal.classList.remove('hidden');
+            document.getElementById('pwa-modal').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
         }
 
         function closePwaModal() {
-            const modal = document.getElementById('pwa-modal');
-            if (modal) modal.classList.add('hidden');
+            document.getElementById('pwa-modal').classList.add('hidden');
         }
 
-        function copyTextToClipboard(text, label) {
-            const box = document.getElementById('manual-copy-box');
-            const titleEl = document.getElementById('manual-copy-title');
-            const textarea = document.getElementById('manual-copy-textarea');
-
-            if (box && textarea) {
-                box.classList.remove('hidden');
-                if (titleEl) titleEl.textContent = `โค้ดของ ${label} (คัดลอกให้แล้ว หรือกด Ctrl+C ซ้ำได้ครับ):`;
-                textarea.value = text;
-                textarea.focus();
-                textarea.select();
-            }
-
+        function copyTextFallback(text, label) {
             try {
-                const successful = document.execCommand('copy');
-                if (successful) {
-                    showToast(`คัดลอกโค้ด ${label} เรียบร้อย! นำไปวางใน Notepad ได้เลยค่ะ`);
-                } else {
-                    showToast(`แสดงโค้ด ${label} ด้านล่างแล้ว กด Ctrl+C เพื่อคัดลอกได้เลยค่ะ`);
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(textarea);
+                if (ok) {
+                    showToast(`📋 คัดลอกโค้ด ${label} เรียบร้อยครับ`);
+                    return;
                 }
-            } catch (err) {
-                showToast(`แสดงโค้ด ${label} ด้านล่างแล้ว กด Ctrl+C เพื่อคัดลอกได้เลยค่ะ`);
+            } catch (e) {}
+
+            const box = document.getElementById('manual-copy-box');
+            const title = document.getElementById('manual-copy-title');
+            const manualArea = document.getElementById('manual-copy-textarea');
+            if (box && title && manualArea) {
+                title.textContent = `โค้ด ${label} (กด Ctrl+A แล้ว Ctrl+C เพื่อคัดลอก):`;
+                manualArea.value = text;
+                box.classList.remove('hidden');
+                manualArea.focus();
+                manualArea.select();
             }
         }
 
         function copyFullHtmlCode() {
             const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-            copyTextToClipboard(fullHtml, 'index.html');
+            copyTextFallback(fullHtml, 'index.html');
         }
 
         function copyPwaCode(filename) {
-            let content = '';
-            if (filename === 'manifest.json') {
-                content = JSON.stringify(getManifestObject('./icon-192.png', './icon-512.png'), null, 2);
-            } else if (filename === 'sw.js') {
-                content = getServiceWorkerCode();
-            }
-            copyTextToClipboard(content, filename);
+            const content = filename === 'manifest.json' ? MANIFEST_CONTENT : SW_CONTENT;
+            copyTextFallback(content, filename);
         }
 
         function downloadPwaFile(filename) {
-            let content = '';
-            let mime = 'text/plain;charset=utf-8';
-            if (filename === 'manifest.json') {
-                content = JSON.stringify(getManifestObject('./icon-192.png', './icon-512.png'), null, 2);
-                mime = 'application/manifest+json;charset=utf-8';
-            } else if (filename === 'sw.js') {
-                content = getServiceWorkerCode();
-                mime = 'application/javascript;charset=utf-8';
-            }
-            copyPwaCode(filename);
             try {
-                const blob = new Blob([content], { type: mime });
+                const content = filename === 'manifest.json' ? MANIFEST_CONTENT : SW_CONTENT;
+                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -1861,24 +1806,29 @@ self.addEventListener('fetch', (event) => {
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-            } catch (e) {}
+                showToast(`⬇️ กำลังดาวน์โหลด ${filename}`);
+            } catch (e) {
+                copyPwaCode(filename);
+            }
         }
 
         function downloadIconPng(size) {
-            const dataUrl = generateAppIconDataUrl(size);
             try {
+                const dataUrl = generateAppIconDataUrl(size);
                 const a = document.createElement('a');
                 a.href = dataUrl;
                 a.download = `icon-${size}.png`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-            } catch (e) {}
-            showToast(`หากไฟล์ icon-${size}.png ไม่โหลด ให้คลิกขวาที่รูปไอคอนด้านบนแล้วเลือก "บันทึกรูปภาพ" ค่ะ`);
+                showToast(`⬇️ กำลังดาวน์โหลด icon-${size}.png`);
+            } catch (e) {
+                showToast('กรุณาคลิกขวาที่รูปไอคอนแล้วเลือก บันทึกรูปภาพ ครับ');
+            }
         }
 
         // ==========================================
-        // 11. เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        // 12. เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
         // ==========================================
         window.onload = function () {
             loadDeveloperName();
@@ -1886,22 +1836,11 @@ self.addEventListener('fetch', (event) => {
             renderTasks();
             renderBrushingSteps();
             renderFoodRecommendations('all');
-            updateClockAndGreeting();
-            updateTimerDisplay();
-            setupPwaSupport();
-
-            if (window.lucide) {
-                lucide.createIcons();
-            }
-
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.getVoices();
-                window.speechSynthesis.onvoiceschanged = function () {
-                    window.speechSynthesis.getVoices();
-                };
-            }
-
-            setInterval(updateClockAndGreeting, 1000);
+            initBrushingVideo();
+            initPwaAssets();
+            updateClockAndCheckAlarms();
+            setInterval(updateClockAndCheckAlarms, 1000);
+            if (window.lucide) lucide.createIcons();
         };
     </script>
 </body>
