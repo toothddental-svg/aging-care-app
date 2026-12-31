@@ -338,6 +338,10 @@
                             <h4 class="text-2xl font-bold text-sky-950 flex items-center gap-2">
                                 <span>🎬</span> วิดีโอสาธิตการแปรงฟันที่ถูกวิธี
                             </h4>
+                        </div>
+                        <button type="button" onclick="toggleVideoUrlEditor()" class="bg-white hover:bg-sky-100 border-2 border-sky-400 text-sky-950 font-heading font-bold text-lg px-4 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="link" class="w-5 h-5"></i>
+                    </div>
 
                     <!-- ฟอร์มแก้ไขลิงก์วิดีโอ (ซ่อนไว้เป็นค่าเริ่มต้น) -->
                     <div id="video-url-editor" class="hidden bg-white border-2 border-sky-300 rounded-2xl p-4 mb-4 space-y-3">
@@ -356,10 +360,23 @@
                     <!-- กรอบแสดงผลวิดีโอขนาดใหญ่ (อัตราส่วน 16:9) -->
                     <div class="relative w-full aspect-video bg-slate-900 rounded-2xl overflow-hidden shadow-md border-2 border-sky-300">
                         <iframe id="brushing-youtube-frame" class="hidden w-full h-full" src="" title="วิดีโอสาธิตการแปรงฟันที่ถูกวิธี" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-                        <video id="brushing-local-video" class="hidden w-full h-full object-contain bg-black" controls playsinline preload="metadata">
+                        <video id="brushing-local-video" class="w-full h-full object-contain bg-black" controls playsinline preload="metadata" onerror="handleLocalVideoError()">
                             <source src="./brushing.mp4" type="video/mp4">
                             เบราว์เซอร์ของคุณไม่รองรับการเล่นวิดีโอ
                         </video>
+                        <!-- หน้าจอแนะนำเมื่อยังไม่ได้ใส่ลิงก์ YouTube หรือยังไม่พบไฟล์ brushing.mp4 -->
+                        <div id="brushing-video-placeholder" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-sky-900 to-emerald-900 text-white">
+                            <span class="text-6xl mb-3">🎥</span>
+                            <h5 class="text-2xl sm:text-3xl font-bold mb-2">พื้นที่แสดงวิดีโอสาธิตการแปรงฟัน</h5>
+                            <p class="text-lg sm:text-xl text-sky-100 max-w-xl mb-5">
+                                กดปุ่ม <strong>"เปลี่ยนลิงก์วิดีโอ"</strong> ด้านบนเพื่อวางลิงก์ YouTube หรือวางไฟล์ <code class="bg-white/20 px-2 py-0.5 rounded">brushing.mp4</code> ในโฟลเดอร์เดียวกับแอป
+                            </p>
+                            <button type="button" onclick="toggleVideoUrlEditor()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-heading font-bold text-xl px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 transition">
+                                <i data-lucide="plus-circle" class="w-6 h-6"></i>
+                                <span>ใส่ลิงก์วิดีโอ YouTube ตอนนี้</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- 5 ขั้นตอนการแปรงฟันที่ถูกวิธี -->
@@ -1499,20 +1516,26 @@
                 ytFrame.classList.remove('hidden');
                 localVideo.classList.add('hidden');
                 placeholder.classList.add('hidden');
-            } else if (trimmed.endsWith('.mp4') || trimmed.endsWith('.webm') || trimmed.startsWith('http')) {
-                ytFrame.src = '';
-                ytFrame.classList.add('hidden');
-                localVideo.src = trimmed;
-                localVideo.classList.remove('hidden');
-                placeholder.classList.add('hidden');
             } else {
+                // หากไม่ได้ใส่ลิงก์ YouTube ให้โหลดไฟล์ ./brushing.mp4 (หรือลิงก์ mp4 ที่ระบุ) อัตโนมัติ
+                const videoSrc = trimmed || './brushing.mp4';
                 ytFrame.src = '';
                 ytFrame.classList.add('hidden');
-                localVideo.classList.add('hidden');
-                placeholder.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                localVideo.classList.remove('hidden');
+                if (localVideo.getAttribute('src') !== videoSrc) {
+                    localVideo.setAttribute('src', videoSrc);
+                    localVideo.load();
+                }
             }
         }
 
+        function handleLocalVideoError() {
+            const localVideo = document.getElementById('brushing-local-video');
+            const placeholder = document.getElementById('brushing-video-placeholder');
+            if (localVideo) localVideo.classList.add('hidden');
+            if (placeholder) placeholder.classList.remove('hidden');
+        }
         function toggleVideoUrlEditor() {
             const editor = document.getElementById('video-url-editor');
             if (editor) editor.classList.toggle('hidden');
